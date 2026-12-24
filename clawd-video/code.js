@@ -28,20 +28,23 @@ function codeClawd(c,t,o={}){const rev=o.rev||one,p=clamp(rev(720)),g=o.gaze||0;
   circ(c,720,BY+120,104);c.fillStyle='#020e08';c.fill();star(c,720,BY+120,100*back(clamp(p*1.5)),t);
   for(const[x,y]of EYES)if(rev(x)>.3){c.fillStyle='#020e08';c.fillRect(x-42,y-92,84,151);c.fillStyle='#f5fff8';c.fillRect(x-29+g*20,y-58,58,116)}}
 const Q=.0782;// one grid cell holds a whole clawd at this scale
-function terminal(c,t,o){const y0=892;c.fillStyle='rgba(1,10,5,.93)';c.fillRect(-300,y0-34,W+600,500);c.beginPath();c.moveTo(-300,y0-42);c.lineTo(W+300,y0-42);neon(c,()=>c.stroke(),3);c.strokeStyle='#17733c';c.lineWidth=2;c.strokeRect(48,y0-18,W-96,185);
+function terminal(c0,t,o){const[tb,c]=termBuf,y0=892;c.clearRect(-300,0,W+600,H+300);c.fillStyle='rgba(1,10,5,.93)';c.fillRect(-300,y0-34,W+600,500);c.beginPath();c.moveTo(-300,y0-42);c.lineTo(W+300,y0-42);neon(c,()=>c.stroke(),3);c.strokeStyle='#17733c';c.lineWidth=2;c.strokeRect(48,y0-18,W-96,185);
   c.font='bold 25px JetBrains Mono';c.textAlign='left';c.textBaseline='middle';const row=(i,a,b,w)=>{const y=y0+8+i*34;c.fillStyle=a=='>'?CORAL:G;c.fillText(a=='>'?'❯':'✓',72,y);c.fillStyle='#e9fff1';c.fillText(b,104,y);if(w){c.fillStyle='#46e07c';c.fillText(w,196,y)}};
   row(0,'>','clawd --wear code');row(1,'v','math',symbolCount+' symbols packed');row(2,'v','mech',BODYG.length+' gears in mesh');row(3,'v','art',(bgS.length+bodyS.length).toLocaleString('en')+' brush strokes');row(4,'v','code',window.LINES+' lines of its own source');
   const n=Math.floor(t*60);c.fillStyle='#46e07c';c.fillText('frame '+String(n).padStart(4,'0')+'/1814',840,y0+8);c.fillText('depth '+(o.depth||0),1240,y0+8);for(let i=0;i<40;i++){c.fillStyle=i<n/1814*40?G:'#114a28';c.fillRect(840+i*12.7,y0+30,8,20)}
   const cmd='clawd --all',k=o.cmd||0;c.fillStyle=CORAL;c.fillText('❯',840,y0+144);c.fillStyle='#e9fff1';c.fillText(cmd.slice(0,k),872,y0+144);if(t*3%1<.6){c.fillRect(874+k*15,y0+130,13,28)}
-  const pr=o.press||0;c.fillStyle=pr?'#ffb79c':CORAL;c.fillRect(1206+pr*4,y0+118+pr*3,170-pr*8,50-pr*6);c.fillStyle='#2a0f07';c.textAlign='center';c.fillText('▶ Run',1291,y0+144)}
-function codeWorld(c,t,o={}){tunnel(c,t);const z=o.zoom||0;
+  const pr=o.press||0;c.fillStyle=pr?'#ffb79c':CORAL;c.fillRect(1206+pr*4,y0+118+pr*3,170-pr*8,50-pr*6);c.fillStyle='#2a0f07';c.textAlign='center';c.fillText('▶ Run',1291,y0+144);c0.drawImage(tb,-300,0,W+600,H+300)}
+// Drawn off-screen so the whole panel can fade as one.
+const termBuf=mk(W+600,H+300,1.1);termBuf[1].translate(300,0);
+function codeWorld(c,t,o={}){tunnel(c,t);const z=o.zoom||0,ta=z?Math.max(1-z/.08,(z-.9)/.1):1;
   if(z>0&&z<1){const v=Math.pow(Q,z),P=v/Q,cx=720,cy=BY+BH/2; // parent is 1/Q times larger
-    c.save();c.translate(cx,cy);c.scale(P,P);c.translate(-cx,-cy);c.fillStyle='#010b05';c.fillRect(BX,BY,BW,BH);c.lineWidth=6;c.strokeStyle=G;c.strokeRect(BX,BY,BW,BH);for(const[k,s]of[[1,-34],[3,-34],[8,34],[10,34]]){const x=BX+k*U;c.fillStyle='#35ea77';c.beginPath();c.moveTo(x,BY+BH);c.lineTo(x+58,BY+BH);c.lineTo(x+58+s,BY+BH+120);c.lineTo(x+s,BY+BH+120);c.fill()}
+    c.save();c.translate(cx,cy);c.scale(P,P);c.translate(-cx,-cy);const pa=clamp(z/.08);c.globalAlpha=pa;c.fillStyle='#010b05';c.fillRect(BX,BY,BW,BH);c.lineWidth=6;c.strokeStyle=G;c.strokeRect(BX,BY,BW,BH);for(const[k,s]of[[1,-34],[3,-34],[8,34],[10,34]]){const x=BX+k*U;c.fillStyle='#35ea77';c.beginPath();c.moveTo(x,BY+BH);c.lineTo(x+58,BY+BH);c.lineTo(x+58+s,BY+BH+120);c.lineTo(x+s,BY+BH+120);c.fill()}
     for(const[x,d]of[[BX,-1],[BX+BW,1]]){c.save();c.translate(x,BY+300);c.scale(d,1);c.fillStyle='#1fd463';c.fill(BR);c.restore()}
     const px=BW/9,py=BH/7,u=U*Q;for(let j=0;j<7;j++)for(let i=0;i<9;i++){if(i==4&&j==3)continue;const X=BX+(i+.5)*px-6*u,Y=cy+(j-3)*py-4*u,h=hash(i*7+j*13+Math.floor(t*6+hash(i+j*9)*4));clawdShape(c,X,Y,u,h<.12?'#b8ffd0':h<.4?'#2fc466':'#3fe577');c.fillStyle='#010b05';for(const e of[2.05,8.95])c.fillRect(X+e*u,Y+2.2*u,u,2*u)}c.restore();
     c.save();c.translate(cx,cy);c.scale(v,v);c.translate(-cx,-cy);codeClawd(c,t,o);c.restore();
     // parent resolves into the readable face as it lands
-    const f=ramp(z,.82,1);if(f){c.save();c.translate(cx,cy);c.scale(P,P);c.translate(-cx,-cy);c.globalAlpha=f;const[e,k]=faceBuf;k.setTransform(1,0,0,1,0,0);k.clearRect(0,0,W,H);codeClawd(k,t,o);c.drawImage(e,0,0);c.restore()}}
+    const f=ramp(z,.8,.95);if(f){c.save();c.translate(cx,cy);c.scale(P,P);c.translate(-cx,-cy);c.fillStyle=`rgba(2,14,8,${clamp(f*2)})`;c.fillRect(BX,BY,BW,BH);c.globalAlpha=clamp(f*2-1);const[e,k]=faceBuf;k.setTransform(1,0,0,1,0,0);k.clearRect(0,0,W,H);codeClawd(k,t,o);c.drawImage(e,0,0);c.restore()}
+    if(ta>0){c.globalAlpha=ta;terminal(c,t,o);c.globalAlpha=1}}
   else{terminal(c,t,o);c.save();if(!o.still)bounce(c,t);codeClawd(c,t,o);c.restore()}}
 const faceBuf=mk(W,H);
 function codeBit(c,i){c.font=`bold ${24+hash(i)*18}px JetBrains Mono`;c.textAlign='center';c.lineWidth=6;c.strokeStyle='#010a05';const s=GL[hash(i*2.1)*GL.length|0];c.strokeText(s,0,0);c.fillStyle=hash(i*6)<.2?'#fff':G;c.fillText(s,0,0)}

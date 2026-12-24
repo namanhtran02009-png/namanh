@@ -50,32 +50,30 @@ function mathBg(c,t){
   c.save();c.translate(1290,960);c.rotate(.35*Math.sin(t*1.1));c.lineWidth=4;c.fillStyle='#8f929b';c.fillRect(-70,0,140,140);c.strokeRect(-70,0,140,140);
   const q=.65,k=140*Math.cos(q),m=140*Math.sin(q);c.save();c.translate(-70,0);c.rotate(-q);c.fillStyle='#2c2e35';c.fillRect(0,-k,k,k);c.strokeRect(0,-k,k,k);c.restore();c.save();c.translate(70,0);c.rotate(Math.PI/2-q);c.fillStyle='#d3d5dc';c.fillRect(-m,-m,m,m);c.strokeRect(-m,-m,m,m);c.restore();c.restore()}
 
-const strip=(()=>{const[e,c]=mk(1440,300);c.fillStyle='#141416';c.fillRect(0,0,1440,300);for(const[i,s]of[[0,.625],[1,.625],[2,.625],[3,.625]])c.drawImage(mathImg,0,0,1440,620,i*450,0,450,300);c.fillStyle='#fff';c.fillRect(0,0,1440,5);c.fillRect(0,295,1440,5);return e})();
-function mob(u,v,t){const R=255,w=135,tw=u/2+t*.9,r=R+v*w*Math.cos(tw),x=r*Math.cos(u)*1.35,y0=r*Math.sin(u),z0=v*w*Math.sin(tw),A=.55+.08*Math.sin(t*2);return[720+x,BY+250+y0*Math.sin(A)*1.0-z0*Math.cos(A)*1.15,y0*Math.cos(A)+z0*Math.sin(A)]}
-function mobius(c,t,front,al){const N=300;c.save();c.globalAlpha=al;const q=[];for(let i=0;i<N;i++){const u=i/N*TAU,m=mob(u,0,t);q.push([m[2],u,i])}q.sort((a,b)=>a[0]-b[0]);
-  for(const[z,u,i]of q){if((z>0)!=front)continue;const a=mob(u,-1,t),b=mob(u+TAU/N*1.6,-1,t),d=mob(u,1,t),e=mob(u+TAU/N*1.35,1,t),sw=1440/N;c.fillStyle=c.strokeStyle=front?'#0e0e10':'#34353d';c.lineWidth=1;c.beginPath();for(const p of[a,b,e,d])c.lineTo(p[0],p[1]);c.closePath();c.fill();c.stroke();c.save();c.transform((b[0]-a[0])/sw,(b[1]-a[1])/sw,(d[0]-a[0])/300,(d[1]-a[1])/300,a[0],a[1]);c.drawImage(strip,i*sw,0,Math.min(sw,1440-i*sw),300,0,0,sw,300);
-    const n=Math.abs(Math.cos(u/2+t*.9));c.fillStyle=front?`rgba(0,0,0,${.35*n})`:`rgba(90,92,105,${.45+.2*n})`;c.fillRect(0,0,sw,300);c.restore()}c.restore()}
+// The body as a 3D surface plot: a grid of texture tiles on z = sin(r), drawn back to front.
+function surface(c,t,m){const[e]=bodyBuf(),nx=38,ny=26,s=20,A=.85*m,B=m*.42*Math.sin((t-5.35)*2.3),cy=lerp(470,500,m);
+  const P=(i,j)=>{const x=i*s-380,y=j*s-260,r=Math.hypot(x,y),z=m*60*Math.sin(r/62-(t-5.35)*7)*Math.exp(-r/330),y1=x*Math.sin(B)+y*Math.cos(B);return[720+x*Math.cos(B)-y*Math.sin(B),cy+y1*Math.cos(A)-z*Math.sin(A),y1,z]};
+  const G=[];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)G.push(P(i,j));const q=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)q.push([G[j*(nx+1)+i][2],i,j]);q.sort((a,b)=>a[0]-b[0]);
+  for(const[,i,j]of q){const k=j*(nx+1)+i,a=G[k],b=G[k+1],d=G[k+nx+1];c.save();c.transform((b[0]-a[0])/s,(b[1]-a[1])/s,(d[0]-a[0])/s,(d[1]-a[1])/s,a[0],a[1]);c.drawImage(e,i*s*2,j*s*2,s*2,s*2,-.5,-.5,s+1,s+1);
+    const l=clamp((a[3]-d[3])/26+(a[3]-b[3])/40,-1,1);if(Math.abs(l)>.03){c.fillStyle=l>0?`rgba(0,0,0,${l*.55})`:`rgba(255,255,255,${-l*.42})`;c.fillRect(-.5,-.5,s+1,s+1)}c.restore()}}
 
-function mathWorld(c,t,o={}){const rev=o.rev||one,m=o.mob||0,lone=o.bg===undefined?1:o.bg;
+function mathWorld(c,t,o={}){const rev=o.rev||one,m=o.surf||0;
   mathBg(c,t);if(m){c.fillStyle=`rgba(248,249,252,${.72*m})`;c.fillRect(-300,-300,W+600,H+600)}
   c.save();if(!o.still)bounce(c,t);c.shadowColor='rgba(20,20,30,.25)';
   c.globalAlpha=.16;c.fillStyle='#000';c.beginPath();c.ellipse(720,FLOOR+4,430,20,0,0,TAU);c.fill();c.globalAlpha=1;
   const g=o.gaze||0;member(c,BX+8,-1);member(c,BX+BW-8,1);piLegs(c,BX+150);piLegs(c,BX+570);
-  const eye=()=>{for(const[x,y]of EYES){c.fillStyle='#141416';c.fillRect(x-34+g*10,y-64,68,128);c.fillStyle='#fff';c.fillRect(x-28+g*10,y-58,56,116)}};
-  if(m>=.98){mobius(c,t,false,1);plaque(c);mobius(c,t,true,1);eye()}
-  else{const wav=o.wave||0,tw=30;
-    if(!m&&!o.rev&&!wav){c.fillStyle='#141416';c.fillRect(BX-14,BY-14,BW+28,BH+28);c.fillStyle='#fff';c.fillRect(BX-9,BY-9,BW+18,BH+18);c.drawImage(mathImg,BX,BY,BW,BH);plaque(c)}
-    else if(wav){const X0=(o.waveT)*1100-200;const[e,k]=waveBuf;k.setTransform(1,0,0,1,0,0);k.clearRect(0,0,e.width,e.height);k.translate(-BX+20,-BY+20);k.fillStyle='#141416';k.fillRect(BX-14,BY-14,BW+28,BH+28);k.fillStyle='#fff';k.fillRect(BX-9,BY-9,BW+18,BH+18);k.drawImage(mathImg,BX,BY,BW,BH);plaque(k);
-      for(let x=0;x<760;x+=4){const d=(x-X0)/110,h=Math.exp(-d*d)*Math.cos(d*2.2)*62*wav;c.drawImage(e,x,0,4,520,BX-20+x,BY-20-h,4.6,520+h*.35)}}
-    else{ // tiles fly
-      if(m<.5){const a=rev(BX+BW/2);}
-      for(let j=0;j<16;j++)for(let i=0;i<24;i++){const k=j*24+i,x=BX+(i+.5)*tw,y=BY+(j+.5)*tw,h=hash(k),r=clamp(rev(x)*1.6-h*.6);if(r<=0)continue;
-        let p=m?ease(clamp(m*1.7-h*.7)):0,X=x,Y=y,R=0,S=1;const b=1-out(r);X+=(hash(k+9)-.5)*520*b;Y+=(hash(k+5)-.5)*420*b;R+=(h-.5)*5*b;S*=1-.4*b;
-        if(p){const q=mob(i/24*TAU,j/8-1,t),s=Math.sin(p*Math.PI);X=lerp(X,q[0],p)+(hash(k+2)-.5)*200*s;Y=lerp(Y,q[1],p)+(hash(k+3)-.5)*160*s;R+=(h-.5)*6*s;S*=1-.35*s}
-        c.save();c.translate(X,Y);if(R)c.rotate(R);c.scale(S,S);c.drawImage(mathImg,i*60,j*60,60,60,-tw/2-.4,-tw/2-.4,tw+.8,tw+.8);c.restore()}
-      if(!m)for(const[d,col]of[[14,'#141416'],[9,'#fff'],[2,'#141416']]){c.fillStyle=col;for(let x=BX-d;x<BX+BW+d;x+=8)if(rev(x)>.8){const w=Math.min(8.5,BX+BW+d-x);if(x<BX||x+w>BX+BW)c.fillRect(x,BY-d,w,BH+2*d);else{c.fillRect(x,BY-d,w,d);c.fillRect(x,BY+BH,w,d)}}}
-      if(rev(BX+363)>.5)plaque(c)}
-    c.save();for(let i=0;i<2;i++)if(rev(EYES[i][0])<=.4){c.beginPath();c.rect(i?0:720,0,720,H);c.clip()}eye();c.restore()}
+  const eye=k=>{for(const[x,y]of EYES){k.fillStyle='#141416';k.fillRect(x-34+g*10,y-64,68,128);k.fillStyle='#fff';k.fillRect(x-28+g*10,y-58,56,116)}};
+  if(m)surface(c,t,m);
+  else if(o.wave){const X0=o.waveT*1100-200,[e]=bodyBuf();
+    for(let x=0;x<760;x+=4){const d=(x-X0)/110,h=Math.exp(-d*d)*Math.cos(d*2.2)*62*o.wave;c.drawImage(e,x*2,0,8,1040,BX-20+x,BY-20-h,4.6,520+h*.35)}}
+  else if(!o.rev)c.drawImage(bodyBuf()[0],BX-20,BY-20,760,520);
+  else{const tw=30; // tiles fly in
+    for(let j=0;j<16;j++)for(let i=0;i<24;i++){const k=j*24+i,x=BX+(i+.5)*tw,y=BY+(j+.5)*tw,h=hash(k),r=clamp(rev(x)*1.6-h*.6);if(r<=0)continue;const b=1-out(r);
+      c.save();c.translate(x+(hash(k+9)-.5)*520*b,y+(hash(k+5)-.5)*420*b);if(b)c.rotate((h-.5)*5*b);c.scale(1-.4*b,1-.4*b);c.drawImage(mathImg,i*60,j*60,60,60,-tw/2-.4,-tw/2-.4,tw+.8,tw+.8);c.restore()}
+    for(const[d,col]of[[14,'#141416'],[9,'#fff'],[2,'#141416']]){c.fillStyle=col;for(let x=BX-d;x<BX+BW+d;x+=8)if(rev(x)>.8){const w=Math.min(8.5,BX+BW+d-x);if(x<BX||x+w>BX+BW)c.fillRect(x,BY-d,w,BH+2*d);else{c.fillRect(x,BY-d,w,d);c.fillRect(x,BY+BH,w,d)}}}
+    if(rev(BX+363)>.5)plaque(c);c.save();for(let i=0;i<2;i++)if(rev(EYES[i][0])<=.4){c.beginPath();c.rect(i?0:720,0,720,H);c.clip()}eye(c);c.restore()}
   c.restore()}
-const waveBuf=mk(760,520);
+// Flat body with frame, plaque and eyes, at 2x.
+let bodyC;function bodyBuf(){if(bodyC)return bodyC;const[e,k]=bodyC=mk(760,520,2);k.translate(20-BX,20-BY);k.fillStyle='#141416';k.fillRect(BX-14,BY-14,BW+28,BH+28);k.fillStyle='#fff';k.fillRect(BX-9,BY-9,BW+18,BH+18);k.drawImage(mathImg,BX,BY,BW,BH);plaque(k);
+  for(const[x,y]of EYES){k.fillStyle='#141416';k.fillRect(x-34,y-64,68,128);k.fillStyle='#fff';k.fillRect(x-28,y-58,56,116)}return bodyC}
 function mathBit(c,i){c.font=`bold ${26+hash(i)*24}px DejaVu Serif`;c.textAlign='center';c.lineWidth=7;c.strokeStyle='#141416';c.lineJoin='round';const s=SYM[hash(i*2.3)*SYM.length|0];c.strokeText(s,0,0);c.fillStyle=hash(i*4)<.2?CORAL:'#fff';c.fillText(s,0,0)}

@@ -10,7 +10,8 @@ const hump=(t,a,b,c,d)=>ease(ramp(t,a,b))*(1-ease(ramp(t,c,d)));
 const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 const rng=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const kf=(t,k)=>{if(t<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(t<k[i][0])return lerp(k[i-1][1],k[i][1],ease((t-k[i-1][0])/(k[i][0]-k[i-1][0])));return k[k.length-1][1]};
-const pulse=(t,d=.18)=>Math.exp(-(((t%BEAT)+BEAT)%BEAT)/d);
+// Beat pulse with a short swell into the beat: an instant attack reads as a one-frame camera jerk.
+const pulse=(t,d=.18)=>{const p=((t%BEAT)+BEAT)%BEAT;return Math.max(Math.exp(-p/d),ease((p-BEAT+.1)/.1))};
 const mk=(w,h,s=1)=>{const e=document.createElement('canvas');e.width=w*s;e.height=h*s;const c=e.getContext('2d',{willReadFrequently:true});c.scale(s,s);return[e,c]};
 const circ=(c,x,y,r)=>{c.beginPath();c.arc(x,y,Math.max(0,r),0,TAU)};
 const one=()=>1;
@@ -20,17 +21,18 @@ function bounce(c,t){const s=.028*pulse(t,.14);c.translate(720,FLOOR);c.scale(1+
 const EYES=[[BX+150,BY+192],[BX+570,BY+192]];
 
 function clawdShape(c,x,y,u,col){c.fillStyle=col;c.fillRect(x,y,12*u,8*u);c.fillRect(x-2*u,y+4*u,16*u,2*u);for(const i of[1,3,8,10])c.fillRect(x+i*u,y+8*u-.5,u,2*u+.5)}
-function plain(c,t,gaze=0,blink=1,reflect=1){
+function plain(c,t,gaze=0,blink=1,jump=0){
   c.fillStyle='#000';c.fillRect(-300,-300,W+600,H+600);
   const g=c.createRadialGradient(720,0,10,720,0,560);g.addColorStop(0,'rgba(217,119,87,.30)');g.addColorStop(1,'rgba(217,119,87,0)');
   c.save();c.translate(0,FLOOR+10);c.scale(1,.12);c.fillStyle=g;c.fillRect(0,-600,W,1200);c.restore();
-  if(reflect){c.save();c.translate(0,2*FLOOR);c.scale(1,-1);clawdShape(c,BX,BY,U,CORAL);c.restore();
+  {c.save();c.translate(0,2*FLOOR+jump);c.scale(1,-1);clawdShape(c,BX,BY,U,CORAL);c.restore();
     const f=c.createLinearGradient(0,FLOOR,0,FLOOR+190);f.addColorStop(0,'rgba(0,0,0,.80)');f.addColorStop(1,'#000');c.fillStyle=f;c.fillRect(-300,FLOOR,W+600,700)}
-  c.save();bounce(c,t);clawdShape(c,BX,BY,U,CORAL);c.fillStyle='#0b0504';
+  body(c,t,gaze,blink,jump)}
+function body(c,t,gaze,blink,jump){c.save();c.translate(0,-jump);bounce(c,t);clawdShape(c,BX,BY,U,CORAL);c.fillStyle='#0b0504';
   for(const[x,y]of EYES)c.fillRect(x-30+gaze*34,y-60*blink,60,120*blink);c.restore()}
 
 // ---- wipe edge: the curtain trails the cursor, so it bends with speed
-const LAG=.13;
+const LAG=.07;
 const edgeX=(X,t,y,cy)=>X(t-LAG*Math.abs(y-cy)/H);
 function edgePath(c,X,t,cy){for(let y=-20;y<=H+20;y+=25)c.lineTo(edgeX(X,t,y,cy),y)}
 function clipSide(c,X,t,cy,side){c.beginPath();c.moveTo(side<0?-50:W+50,-20);edgePath(c,X,t,cy);c.lineTo(side<0?-50:W+50,H+20);c.closePath();c.clip()}
