@@ -1,0 +1,1 @@
+{"name":"ve-nha","private":true,"scripts":{"render":"node render.js out.mp4"},"dependencies":{"three":"0.170.0","@fontsource/be-vietnam-pro":"5.1.0","@fontsource/patrick-hand":"5.1.0"}}
