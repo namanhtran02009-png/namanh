@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{spawn,execFileSync}=require('child_process');
 const src=['core','math','mech','art','code','main'].map(f=>fs.readFileSync(path.join(__dirname,f+'.js'),'utf8'));
 const LINES=src.join('\n').split('\n').length,N=4,DUR=48*.63;
-async function open(b){const p=await b.newPage();p.on('pageerror',e=>{console.error(e);process.exit(1)});await p.addInitScript(n=>{window.LINES=n},LINES);await p.goto('file://'+path.join(__dirname,'index.html')+'#render');return p}
+async function open(b){const p=await b.newPage();p.on('pageerror',e=>{console.error(e);process.exit(1)});await p.addInitScript(n=>{window.LINES=n},LINES);await p.goto('file://'+path.join(path.resolve(process.env.PAGE||__dirname),'index.html')+'#render');return p}
 const grab=(p,t)=>p.evaluate(t=>{frame(t);return document.getElementById('c').toDataURL('image/jpeg',.95).slice(23)},t).then(s=>Buffer.from(s,'base64'));
 (async()=>{const b=await chromium.launch(),a=process.argv.slice(2);
   if(a[0]=='--shots'){const p=await open(b);for(const t of a.slice(2)){const s=Date.now();fs.writeFileSync(path.join(a[1],'t'+(+t).toFixed(2).padStart(5,'0')+'.jpg'),await grab(p,+t));console.log(t,Date.now()-s+'ms')}}
