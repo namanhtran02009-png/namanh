@@ -1,0 +1,973 @@
+{
+"total": 54.34,
+"lines": [
+{
+"id": "put",
+"text": "Put it down.",
+"t": 0.35,
+"d": 0.57,
+"words": [
+[
+"Put",
+0.35
+],
+[
+"it",
+0.45
+],
+[
+"down.",
+0.53
+]
+]
+},
+{
+"id": "check",
+"text": "You only picked it up to check the time,",
+"t": 1.47,
+"d": 1.768,
+"words": [
+[
+"You",
+1.47
+],
+[
+"only",
+1.57
+],
+[
+"picked",
+1.75
+],
+[
+"it",
+2.01
+],
+[
+"up",
+2.15
+],
+[
+"to",
+2.27
+],
+[
+"check",
+2.41
+],
+[
+"the",
+2.61
+],
+[
+"time.",
+2.77
+]
+]
+},
+{
+"id": "forty",
+"text": "and that was forty minutes ago.",
+"t": 3.438,
+"d": 1.177,
+"words": [
+[
+"And",
+3.44
+],
+[
+"that",
+3.52
+],
+[
+"was",
+3.64
+],
+[
+"40",
+3.76
+],
+[
+"minutes",
+4.02
+],
+[
+"ago.",
+4.24
+]
+]
+},
+{
+"id": "m1",
+"text": "One more video.",
+"t": 5.115,
+"d": 0.647,
+"words": [
+[
+"One",
+5.11
+],
+[
+"more",
+5.27
+],
+[
+"video.",
+5.45
+]
+]
+},
+{
+"id": "m2",
+"text": "One more scroll.",
+"t": 5.912,
+"d": 0.848,
+"words": [
+[
+"One",
+5.91
+],
+[
+"more",
+6.05
+],
+[
+"scroll.",
+6.21
+]
+]
+},
+{
+"id": "m3",
+"text": "One more minute.",
+"t": 6.91,
+"d": 0.657,
+"words": [
+[
+"One",
+6.91
+],
+[
+"more",
+7.03
+],
+[
+"minute.",
+7.17
+]
+]
+},
+{
+"id": "four",
+"text": "Four hours a day doesn't sound like much,",
+"t": 8.017,
+"d": 1.905,
+"words": [
+[
+"Four",
+8.02
+],
+[
+"hours",
+8.18
+],
+[
+"a",
+8.4
+],
+[
+"day",
+8.58
+],
+[
+"doesn't",
+8.74
+],
+[
+"sound",
+9.04
+],
+[
+"like",
+9.24
+],
+[
+"much.",
+9.46
+]
+]
+},
+{
+"id": "two",
+"text": "but that's two whole months a year.",
+"t": 10.123,
+"d": 1.399,
+"words": [
+[
+"But",
+10.12
+],
+[
+"that's",
+10.2
+],
+[
+"two",
+10.42
+],
+[
+"whole",
+10.56
+],
+[
+"months",
+10.74
+],
+[
+"a",
+10.96
+],
+[
+"year.",
+11.14
+]
+]
+},
+{
+"id": "gone",
+"text": "Gone.",
+"t": 11.871,
+"d": 0.504,
+"words": [
+[
+"Gone.",
+11.87
+]
+]
+},
+{
+"id": "need",
+"text": "Bro, you don't need more time.",
+"t": 12.975,
+"d": 1.083,
+"words": [
+[
+"Bro,",
+12.98
+],
+[
+"you",
+13.24
+],
+[
+"don't",
+13.28
+],
+[
+"need",
+13.44
+],
+[
+"more",
+13.5
+],
+[
+"time.",
+13.66
+]
+]
+},
+{
+"id": "back",
+"text": "You need your time back.",
+"t": 14.308,
+"d": 1.001,
+"words": [
+[
+"You",
+14.31
+],
+[
+"need",
+14.39
+],
+[
+"your",
+14.53
+],
+[
+"time",
+14.65
+],
+[
+"back.",
+14.89
+]
+]
+},
+{
+"id": "here",
+"text": "And here's the part that should scare you.",
+"t": 15.809,
+"d": 1.631,
+"words": [
+[
+"And",
+15.81
+],
+[
+"here's",
+15.91
+],
+[
+"the",
+16.17
+],
+[
+"part",
+16.27
+],
+[
+"that",
+16.49
+],
+[
+"should",
+16.69
+],
+[
+"scare",
+16.83
+],
+[
+"you.",
+17.11
+]
+]
+},
+{
+"id": "free",
+"text": "That app isn't free.",
+"t": 17.841,
+"d": 1.008,
+"words": [
+[
+"That",
+17.84
+],
+[
+"app",
+17.94
+],
+[
+"isn't",
+18.18
+],
+[
+"free.",
+18.44
+]
+]
+},
+{
+"id": "pay",
+"text": "You're paying with your life.",
+"t": 19.199,
+"d": 1.106,
+"words": [
+[
+"You're",
+19.2
+],
+[
+"paying",
+19.32
+],
+[
+"with",
+19.54
+],
+[
+"your",
+19.74
+],
+[
+"life.",
+19.86
+]
+]
+},
+{
+"id": "ten",
+"text": "Ten years from now, you won't remember a single scroll,",
+"t": 20.855,
+"d": 2.43,
+"words": [
+[
+"Ten",
+20.86
+],
+[
+"years",
+21.02
+],
+[
+"from",
+21.24
+],
+[
+"now,",
+21.46
+],
+[
+"you",
+21.8
+],
+[
+"won't",
+21.86
+],
+[
+"remember",
+22.06
+],
+[
+"a",
+22.36
+],
+[
+"single",
+22.52
+],
+[
+"scroll.",
+22.74
+]
+]
+},
+{
+"id": "never",
+"text": "but you'll remember everything you never started.",
+"t": 23.485,
+"d": 1.857,
+"words": [
+[
+"But",
+23.48
+],
+[
+"you'll",
+23.56
+],
+[
+"remember",
+23.74
+],
+[
+"everything",
+24.06
+],
+[
+"you",
+24.4
+],
+[
+"never",
+24.6
+],
+[
+"started.",
+24.76
+]
+]
+},
+{
+"id": "b1",
+"text": "The book you never wrote.",
+"t": 25.742,
+"d": 1.053,
+"words": [
+[
+"the",
+25.74
+],
+[
+"book",
+25.82
+],
+[
+"you",
+26.0
+],
+[
+"never",
+26.16
+],
+[
+"wrote.",
+26.36
+]
+]
+},
+{
+"id": "b2",
+"text": "The body you never built.",
+"t": 26.945,
+"d": 1.11,
+"words": [
+[
+"the",
+26.94
+],
+[
+"body",
+27.02
+],
+[
+"you",
+27.24
+],
+[
+"never",
+27.4
+],
+[
+"built.",
+27.58
+]
+]
+},
+{
+"id": "b3",
+"text": "The call you never made.",
+"t": 28.204,
+"d": 0.997,
+"words": [
+[
+"the",
+28.2
+],
+[
+"call",
+28.28
+],
+[
+"you",
+28.44
+],
+[
+"never",
+28.56
+],
+[
+"made.",
+28.76
+]
+]
+},
+{
+"id": "rich",
+"text": "And somebody gets paid every time you can't look away.",
+"t": 29.652,
+"d": 2.235,
+"words": [
+[
+"and",
+29.65
+],
+[
+"somebody",
+29.73
+],
+[
+"gets",
+29.97
+],
+[
+"paid",
+30.17
+],
+[
+"every",
+30.39
+],
+[
+"time",
+30.61
+],
+[
+"you",
+30.85
+],
+[
+"can't",
+30.99
+],
+[
+"look",
+31.27
+],
+[
+"away.",
+31.39
+]
+]
+},
+{
+"id": "take",
+"text": "So take it back.",
+"t": 32.337,
+"d": 0.876,
+"words": [
+[
+"So",
+32.34
+],
+[
+"take",
+32.46
+],
+[
+"it",
+32.68
+],
+[
+"back.",
+32.8
+]
+]
+},
+{
+"id": "r1",
+"text": "Phone out of the bedroom.",
+"t": 33.712,
+"d": 0.992,
+"words": [
+[
+"Phone",
+33.71
+],
+[
+"out",
+33.83
+],
+[
+"of",
+34.01
+],
+[
+"the",
+34.11
+],
+[
+"bedroom.",
+34.19
+]
+]
+},
+{
+"id": "r2",
+"text": "Notifications off.",
+"t": 34.904,
+"d": 1.072,
+"words": [
+[
+"Notifications",
+34.9
+],
+[
+"off.",
+35.46
+]
+]
+},
+{
+"id": "r3",
+"text": "The first hour of the day is yours.",
+"t": 36.176,
+"d": 1.611,
+"words": [
+[
+"The",
+36.18
+],
+[
+"first",
+36.26
+],
+[
+"hour",
+36.48
+],
+[
+"of",
+36.74
+],
+[
+"the",
+36.88
+],
+[
+"day",
+36.96
+],
+[
+"is",
+37.14
+],
+[
+"yours.",
+37.3
+]
+]
+},
+{
+"id": "bored",
+"text": "You're gonna feel bored.",
+"t": 38.238,
+"d": 0.988,
+"words": [
+[
+"you're",
+38.24
+],
+[
+"going",
+38.36
+],
+[
+"to",
+38.46
+],
+[
+"feel",
+38.54
+],
+[
+"bored.",
+38.68
+]
+]
+},
+{
+"id": "good",
+"text": "Good.",
+"t": 39.526,
+"d": 0.38,
+"words": [
+[
+"Good.",
+39.53
+]
+]
+},
+{
+"id": "ideas",
+"text": "Bored is where your best ideas live.",
+"t": 40.255,
+"d": 1.68,
+"words": [
+[
+"Board",
+40.26
+],
+[
+"is",
+40.4
+],
+[
+"where",
+40.58
+],
+[
+"your",
+40.72
+],
+[
+"best",
+40.82
+],
+[
+"idea",
+41.04
+],
+[
+"is",
+41.36
+],
+[
+"live.",
+41.54
+]
+]
+},
+{
+"id": "hour",
+"text": "Give one hour a day to the thing you keep putting off.",
+"t": 42.385,
+"d": 2.453,
+"words": [
+[
+"Give",
+42.39
+],
+[
+"one",
+42.49
+],
+[
+"hour",
+42.75
+],
+[
+"a",
+43.01
+],
+[
+"day",
+43.15
+],
+[
+"to",
+43.33
+],
+[
+"the",
+43.47
+],
+[
+"thing",
+43.59
+],
+[
+"you",
+43.77
+],
+[
+"keep",
+43.91
+],
+[
+"putting",
+44.09
+],
+[
+"off.",
+44.33
+]
+]
+},
+{
+"id": "year",
+"text": "In one year, that's three hundred and sixty five hours.",
+"t": 45.088,
+"d": 2.645,
+"words": [
+[
+"In",
+45.09
+],
+[
+"one",
+45.19
+],
+[
+"year,",
+45.41
+],
+[
+"that's",
+45.67
+],
+[
+"365",
+45.89
+],
+[
+"hours.",
+46.81
+]
+]
+},
+{
+"id": "newyou",
+"text": "That's a whole new you.",
+"t": 47.983,
+"d": 0.912,
+"words": [
+[
+"That's",
+47.98
+],
+[
+"a",
+48.18
+],
+[
+"whole",
+48.24
+],
+[
+"new",
+48.38
+],
+[
+"you.",
+48.6
+]
+]
+},
+{
+"id": "screen",
+"text": "Your life is not on that screen.",
+"t": 49.395,
+"d": 1.441,
+"words": [
+[
+"Your",
+49.39
+],
+[
+"life",
+49.47
+],
+[
+"is",
+49.73
+],
+[
+"not",
+49.89
+],
+[
+"on",
+50.05
+],
+[
+"that",
+50.21
+],
+[
+"screen.",
+50.37
+]
+]
+},
+{
+"id": "look",
+"text": "Look up.",
+"t": 51.786,
+"d": 0.558,
+"words": [
+[
+"Look",
+51.79
+],
+[
+"up.",
+51.95
+]
+]
+}
+]
+}

@@ -6,8 +6,6 @@ const EV={dur:DUR,
  pop:[w('know',3),w('know',7),w('know',11),w('city',5),w('call',4),w('hund',10),w('room',1),...[0,1,2,3,4,5].map(i=>w('room',1)+i*.09)],
  tick:[w('ex1',2),w('ex2',4),w('ex3',4),w('ten',1),w('hund',3),w('t1',0),w('t2',0),w('t3',0),w('sixty',2),...[0,1,2,3,4,5,6].map(i=>w('sixty',4)+i*.1)],
  whoosh:cut,riser:[cPress-1.3,end('seen')-1.3]};
-const tick=(x,y,s,q=1,lw=9,col='#fff')=>at(x,y,s,q>0?1:0,()=>{g.strokeStyle=col;g.lineWidth=lw;g.lineCap=g.lineJoin='round';g.setLineDash([70*q,200]);g.beginPath();g.moveTo(-20,0);g.lineTo(-5,15);g.lineTo(22,-16);g.stroke()});
-const phone=(x,y,s,a,f)=>at(x,y,s,a,()=>{glow(24);g.lineWidth=8;g.strokeStyle='#fff';g.fillStyle='#000';rr(-150,-300,300,600,44);g.fill();g.stroke();g.shadowBlur=0;g.fillStyle='#fff';rr(-44,-274,88,14,7);g.fill();f&&f()});
 // video thumbnail: frame with a play triangle or a person inside
 const thumb=(x,y,wd,on,a=1)=>at(x,y,wd/160,a,()=>{g.lineWidth=5;g.strokeStyle=g.fillStyle='#fff';if(on)glow(14);rr(-80,-48,160,96,14);on?g.fill():g.stroke();g.shadowBlur=0;g.fillStyle=on?'#000':'#fff';g.beginPath();g.moveTo(-14,-20);g.lineTo(20,0);g.lineTo(-14,20);g.fill()});
 const S=[

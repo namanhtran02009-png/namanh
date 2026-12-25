@@ -22,6 +22,8 @@ function bubble(x,y,s,t,t0,{t1=99,z=30,dir=-1,fill=0,sc=1}={}){at(x,y,back(t,t0)
  fill?g.fill():(g.fillStyle='#000',g.fill(),g.stroke());g.shadowBlur=0;g.fillStyle=fill?'#000':'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(s,z*.04,2)})}
 function rings(t,t0,y=540){for(let i=0;i<3;i++){const q=(t-t0-i*.09)/1.1;if(q>0&&q<1){g.globalAlpha=(1-q)*.6;g.lineWidth=3;g.strokeStyle='#fff';g.beginPath();g.arc(CX,y,60+out(q)*430,0,7);g.stroke();g.globalAlpha=1}}}
 function sheet(x,y,s,a,r,head,rows){at(x,y,s,a,()=>{g.fillStyle='#fff';glow(34,.5);rr(-190,-230,380,460,10);g.fill();g.shadowBlur=0;T(head,0,-172,36,{gl:0,col:'#000'});g.strokeStyle='#000';g.lineWidth=5;g.beginPath();g.moveTo(-150,-134);g.lineTo(150,-134);g.stroke();rows()},r)}
+const tick=(x,y,s,q=1,lw=9,col='#fff')=>at(x,y,s,q>0?1:0,()=>{g.strokeStyle=col;g.lineWidth=lw;g.lineCap=g.lineJoin='round';g.setLineDash([70*q,200]);g.beginPath();g.moveTo(-20,0);g.lineTo(-5,15);g.lineTo(22,-16);g.stroke()});
+const phone=(x,y,s,a,f)=>at(x,y,s,a,()=>{glow(24);g.lineWidth=8;g.strokeStyle='#fff';g.fillStyle='#000';rr(-150,-300,300,600,44);g.fill();g.stroke();g.shadowBlur=0;g.fillStyle='#fff';rr(-44,-274,88,14,7);g.fill();f&&f()});
 function draw(t){const base=()=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1};
  base();g.fillStyle='#000';g.fillRect(0,0,W,H);
  let f=0;for(const k of EV.boom)if(t>=k)f=Math.max(f,Math.exp(-(t-k)*7.5));
