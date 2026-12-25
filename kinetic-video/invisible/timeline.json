@@ -1,0 +1,1001 @@
+{
+"total": 56.36,
+"lines": [
+{
+"id": "h1",
+"text": "You are invisible.",
+"t": 0.35,
+"d": 0.92,
+"words": [
+[
+"You",
+0.35
+],
+[
+"are",
+0.45
+],
+[
+"invisible.",
+0.61
+]
+]
+},
+{
+"id": "know",
+"text": "You know your market, you know your projects, you know your numbers,",
+"t": 1.82,
+"d": 2.978,
+"words": [
+[
+"You",
+1.82
+],
+[
+"know",
+1.9
+],
+[
+"your",
+2.02
+],
+[
+"market,",
+2.14
+],
+[
+"you",
+2.96
+],
+[
+"know",
+2.96
+],
+[
+"your",
+3.1
+],
+[
+"projects,",
+3.24
+],
+[
+"you",
+3.98
+],
+[
+"know",
+3.98
+],
+[
+"your",
+4.08
+],
+[
+"numbers.",
+4.2
+]
+]
+},
+{
+"id": "nobody",
+"text": "and nobody knows you.",
+"t": 4.998,
+"d": 0.951,
+"words": [
+[
+"and",
+5.0
+],
+[
+"nobody",
+5.1
+],
+[
+"knows",
+5.32
+],
+[
+"you.",
+5.64
+]
+]
+},
+{
+"id": "start",
+"text": "You keep saying you'll start posting",
+"t": 6.499,
+"d": 1.461,
+"words": [
+[
+"you",
+6.5
+],
+[
+"keep",
+6.58
+],
+[
+"saying",
+6.76
+],
+[
+"you'll",
+7.0
+],
+[
+"start",
+7.22
+],
+[
+"posting.",
+7.4
+]
+]
+},
+{
+"id": "ex1",
+"text": "when you lose some weight,",
+"t": 8.08,
+"d": 1.102,
+"words": [
+[
+"when",
+8.08
+],
+[
+"you",
+8.18
+],
+[
+"lose",
+8.3
+],
+[
+"some",
+8.5
+],
+[
+"weight.",
+8.74
+]
+]
+},
+{
+"id": "ex2",
+"text": "when you get a better camera,",
+"t": 9.302,
+"d": 1.263,
+"words": [
+[
+"when",
+9.3
+],
+[
+"you",
+9.4
+],
+[
+"get",
+9.5
+],
+[
+"a",
+9.64
+],
+[
+"better",
+9.7
+],
+[
+"camera.",
+9.92
+]
+]
+},
+{
+"id": "ex3",
+"text": "when you finally feel ready.",
+"t": 10.684,
+"d": 1.184,
+"words": [
+[
+"when",
+10.68
+],
+[
+"you",
+10.78
+],
+[
+"finally",
+10.88
+],
+[
+"feel",
+11.14
+],
+[
+"ready.",
+11.42
+]
+]
+},
+{
+"id": "bro",
+"text": "Bro, your phone is already good enough.",
+"t": 12.268,
+"d": 1.553,
+"words": [
+[
+"Bro,",
+12.27
+],
+[
+"your",
+12.55
+],
+[
+"phone",
+12.61
+],
+[
+"is",
+12.83
+],
+[
+"already",
+12.99
+],
+[
+"good",
+13.19
+],
+[
+"enough.",
+13.43
+]
+]
+},
+{
+"id": "here",
+"text": "And here's what staying quiet costs you.",
+"t": 14.271,
+"d": 1.681,
+"words": [
+[
+"And",
+14.27
+],
+[
+"here's",
+14.37
+],
+[
+"what",
+14.59
+],
+[
+"staying",
+14.69
+],
+[
+"quiet",
+14.93
+],
+[
+"costs",
+15.21
+],
+[
+"you.",
+15.59
+]
+]
+},
+{
+"id": "city",
+"text": "Right now, somebody in your city is searching for a home,",
+"t": 16.353,
+"d": 2.636,
+"words": [
+[
+"Right",
+16.35
+],
+[
+"now,",
+16.47
+],
+[
+"somebody",
+16.95
+],
+[
+"in",
+17.23
+],
+[
+"your",
+17.41
+],
+[
+"city",
+17.51
+],
+[
+"is",
+17.75
+],
+[
+"searching",
+17.91
+],
+[
+"for",
+18.19
+],
+[
+"a",
+18.43
+],
+[
+"home.",
+18.55
+]
+]
+},
+{
+"id": "call",
+"text": "and they're gonna call the agent they saw on their phone this morning.",
+"t": 19.189,
+"d": 2.757,
+"words": [
+[
+"and",
+19.19
+],
+[
+"they're",
+19.31
+],
+[
+"going",
+19.45
+],
+[
+"to",
+19.57
+],
+[
+"call",
+19.63
+],
+[
+"the",
+19.81
+],
+[
+"agent",
+19.97
+],
+[
+"they",
+20.27
+],
+[
+"saw",
+20.47
+],
+[
+"on",
+20.73
+],
+[
+"their",
+20.89
+],
+[
+"phone",
+20.99
+],
+[
+"this",
+21.23
+],
+[
+"morning.",
+21.45
+]
+]
+},
+{
+"id": "best",
+"text": "Not the best agent.",
+"t": 22.346,
+"d": 1.079,
+"words": [
+[
+"not",
+22.35
+],
+[
+"the",
+22.49
+],
+[
+"best",
+22.69
+],
+[
+"agent.",
+22.89
+]
+]
+},
+{
+"id": "rem",
+"text": "The one they remember.",
+"t": 23.675,
+"d": 0.975,
+"words": [
+[
+"the",
+23.68
+],
+[
+"one",
+23.76
+],
+[
+"they",
+23.9
+],
+[
+"remember.",
+24.04
+]
+]
+},
+{
+"id": "first",
+"text": "Your first video is gonna be bad.",
+"t": 25.25,
+"d": 1.429,
+"words": [
+[
+"Your",
+25.25
+],
+[
+"first",
+25.33
+],
+[
+"video",
+25.55
+],
+[
+"is",
+25.89
+],
+[
+"gonna",
+26.01
+],
+[
+"be",
+26.13
+],
+[
+"bad.",
+26.25
+]
+]
+},
+{
+"id": "post",
+"text": "Good. Post it.",
+"t": 26.979,
+"d": 0.957,
+"words": [
+[
+"Good.",
+26.98
+],
+[
+"Post",
+27.46
+],
+[
+"it.",
+27.66
+]
+]
+},
+{
+"id": "ten",
+"text": "Your tenth one will be a little less bad.",
+"t": 28.386,
+"d": 1.831,
+"words": [
+[
+"Your",
+28.39
+],
+[
+"tenth",
+28.49
+],
+[
+"one",
+28.75
+],
+[
+"will",
+28.97
+],
+[
+"be",
+29.11
+],
+[
+"a",
+29.25
+],
+[
+"little",
+29.35
+],
+[
+"less",
+29.47
+],
+[
+"bad.",
+29.69
+]
+]
+},
+{
+"id": "hund",
+"text": "And after a hundred, strangers walk up and say, I feel like I know you.",
+"t": 30.517,
+"d": 3.532,
+"words": [
+[
+"And",
+30.52
+],
+[
+"after",
+30.62
+],
+[
+"a",
+30.9
+],
+[
+"hundred",
+31.1
+],
+[
+"strangers",
+31.42
+],
+[
+"walk",
+31.9
+],
+[
+"up",
+32.24
+],
+[
+"and",
+32.44
+],
+[
+"say,",
+32.6
+],
+[
+"I",
+32.94
+],
+[
+"feel",
+33.04
+],
+[
+"like",
+33.22
+],
+[
+"I",
+33.42
+],
+[
+"know",
+33.54
+],
+[
+"you.",
+33.72
+]
+]
+},
+{
+"id": "dance",
+"text": "You don't have to dance.",
+"t": 34.549,
+"d": 0.996,
+"words": [
+[
+"You",
+34.55
+],
+[
+"don't",
+34.63
+],
+[
+"have",
+34.83
+],
+[
+"to",
+34.89
+],
+[
+"dance.",
+35.01
+]
+]
+},
+{
+"id": "teach",
+"text": "You have to teach.",
+"t": 35.795,
+"d": 0.752,
+"words": [
+[
+"You",
+35.8
+],
+[
+"have",
+35.9
+],
+[
+"to",
+36.04
+],
+[
+"teach.",
+36.18
+]
+]
+},
+{
+"id": "t1",
+"text": "One question a buyer asked you today.",
+"t": 36.898,
+"d": 1.611,
+"words": [
+[
+"One",
+36.9
+],
+[
+"question",
+37.02
+],
+[
+"a",
+37.32
+],
+[
+"buyer",
+37.44
+],
+[
+"asked",
+37.62
+],
+[
+"you",
+37.94
+],
+[
+"today.",
+38.08
+]
+]
+},
+{
+"id": "t2",
+"text": "One mistake that costs people money.",
+"t": 38.708,
+"d": 1.499,
+"words": [
+[
+"One",
+38.71
+],
+[
+"mistake",
+38.83
+],
+[
+"that",
+39.09
+],
+[
+"costs",
+39.31
+],
+[
+"people",
+39.59
+],
+[
+"money.",
+39.81
+]
+]
+},
+{
+"id": "t3",
+"text": "One street you know better than anyone.",
+"t": 40.408,
+"d": 1.583,
+"words": [
+[
+"One",
+40.41
+],
+[
+"street",
+40.55
+],
+[
+"you",
+40.81
+],
+[
+"know",
+40.99
+],
+[
+"better",
+41.09
+],
+[
+"than",
+41.29
+],
+[
+"anyone.",
+41.49
+]
+]
+},
+{
+"id": "sixty",
+"text": "Sixty seconds. One idea. Every single day.",
+"t": 42.44,
+"d": 2.322,
+"words": [
+[
+"60",
+42.44
+],
+[
+"seconds,",
+42.78
+],
+[
+"one",
+43.28
+],
+[
+"idea,",
+43.38
+],
+[
+"every",
+43.9
+],
+[
+"single",
+44.12
+],
+[
+"day.",
+44.34
+]
+]
+},
+{
+"id": "twelve",
+"text": "And twelve views is not a failure.",
+"t": 45.263,
+"d": 1.533,
+"words": [
+[
+"and",
+45.26
+],
+[
+"12",
+45.38
+],
+[
+"views",
+45.62
+],
+[
+"is",
+45.92
+],
+[
+"not",
+46.1
+],
+[
+"a",
+46.24
+],
+[
+"failure.",
+46.32
+]
+]
+},
+{
+"id": "room",
+"text": "That's twelve people in a room, listening to you.",
+"t": 47.046,
+"d": 1.816,
+"words": [
+[
+"That's",
+47.05
+],
+[
+"12",
+47.25
+],
+[
+"people",
+47.43
+],
+[
+"in",
+47.75
+],
+[
+"a",
+47.91
+],
+[
+"room",
+47.99
+],
+[
+"listening",
+48.15
+],
+[
+"to",
+48.41
+],
+[
+"you.",
+48.65
+]
+]
+},
+{
+"id": "pick",
+"text": "So pick up the phone.",
+"t": 49.412,
+"d": 1.052,
+"words": [
+[
+"So",
+49.41
+],
+[
+"pick",
+49.55
+],
+[
+"up",
+49.73
+],
+[
+"the",
+49.87
+],
+[
+"phone.",
+50.01
+]
+]
+},
+{
+"id": "press",
+"text": "Press record.",
+"t": 50.763,
+"d": 0.601,
+"words": [
+[
+"Press",
+50.76
+],
+[
+"record.",
+50.9
+]
+]
+},
+{
+"id": "choose",
+"text": "Because they can't choose you",
+"t": 51.864,
+"d": 1.142,
+"words": [
+[
+"because",
+51.86
+],
+[
+"they",
+52.0
+],
+[
+"can't",
+52.16
+],
+[
+"choose",
+52.48
+],
+[
+"you.",
+52.64
+]
+]
+},
+{
+"id": "seen",
+"text": "if they've never seen you.",
+"t": 53.306,
+"d": 1.158,
+"words": [
+[
+"if",
+53.31
+],
+[
+"they've",
+53.41
+],
+[
+"never",
+53.61
+],
+[
+"seen",
+53.81
+],
+[
+"you.",
+54.11
+]
+]
+}
+]
+}

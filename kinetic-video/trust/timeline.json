@@ -1,0 +1,973 @@
+{
+"total": 60.31,
+"lines": [
+{
+"id": "hook",
+"text": "Stop selling houses.",
+"t": 0.35,
+"d": 1.229,
+"words": [
+[
+"Stop",
+0.35
+],
+[
+"selling",
+0.61
+],
+[
+"houses.",
+0.95
+]
+]
+},
+{
+"id": "calls",
+"text": "Bro, you've been making a hundred calls a day,",
+"t": 2.129,
+"d": 1.886,
+"words": [
+[
+"Bro,",
+2.13
+],
+[
+"you've",
+2.39
+],
+[
+"been",
+2.49
+],
+[
+"making",
+2.61
+],
+[
+"a",
+2.83
+],
+[
+"hundred",
+2.99
+],
+[
+"calls",
+3.21
+],
+[
+"a",
+3.49
+],
+[
+"day.",
+3.65
+]
+]
+},
+{
+"id": "quiet",
+"text": "and they still go quiet.",
+"t": 4.215,
+"d": 1.083,
+"words": [
+[
+"and",
+4.22
+],
+[
+"they",
+4.32
+],
+[
+"still",
+4.4
+],
+[
+"go",
+4.6
+],
+[
+"quiet.",
+4.76
+]
+]
+},
+{
+"id": "same",
+"text": "Same price list, same script, same buyer telling you he'll think about it.",
+"t": 5.698,
+"d": 3.499,
+"words": [
+[
+"Same",
+5.7
+],
+[
+"price",
+5.88
+],
+[
+"list,",
+6.12
+],
+[
+"same",
+6.72
+],
+[
+"script,",
+6.86
+],
+[
+"same",
+7.52
+],
+[
+"buyer",
+7.62
+],
+[
+"telling",
+7.84
+],
+[
+"you",
+8.12
+],
+[
+"he'll",
+8.32
+],
+[
+"think",
+8.5
+],
+[
+"about",
+8.66
+],
+[
+"it.",
+8.88
+]
+]
+},
+{
+"id": "fear1",
+"text": "They're scared of overpaying,",
+"t": 9.698,
+"d": 1.325,
+"words": [
+[
+"They're",
+9.7
+],
+[
+"scared",
+9.82
+],
+[
+"of",
+10.1
+],
+[
+"overpaying.",
+10.26
+]
+]
+},
+{
+"id": "fear2",
+"text": "scared of the paperwork,",
+"t": 11.172,
+"d": 1.194,
+"words": [
+[
+"Scared",
+11.17
+],
+[
+"of",
+11.53
+],
+[
+"the",
+11.59
+],
+[
+"paperwork.",
+11.69
+]
+]
+},
+{
+"id": "fear3",
+"text": "scared of the monthly payment.",
+"t": 12.517,
+"d": 1.332,
+"words": [
+[
+"Scared",
+12.52
+],
+[
+"of",
+12.88
+],
+[
+"the",
+12.94
+],
+[
+"monthly",
+13.04
+],
+[
+"payment",
+13.24
+]
+]
+},
+{
+"id": "disc",
+"text": "Bro, a bigger discount is never gonna fix that.",
+"t": 14.299,
+"d": 2.155,
+"words": [
+[
+"Bro,",
+14.3
+],
+[
+"a",
+14.6
+],
+[
+"bigger",
+14.66
+],
+[
+"discount",
+14.84
+],
+[
+"is",
+15.3
+],
+[
+"never",
+15.48
+],
+[
+"gonna",
+15.66
+],
+[
+"fix",
+15.86
+],
+[
+"that.",
+16.1
+]
+]
+},
+{
+"id": "door",
+"text": "And here's the part nobody tells you.",
+"t": 16.854,
+"d": 1.516,
+"words": [
+[
+"And",
+16.85
+],
+[
+"here's",
+16.97
+],
+[
+"the",
+17.21
+],
+[
+"part",
+17.31
+],
+[
+"nobody",
+17.51
+],
+[
+"tells",
+17.73
+],
+[
+"you.",
+18.11
+]
+]
+},
+{
+"id": "nobuy",
+"text": "Nobody buys a house.",
+"t": 18.77,
+"d": 1.119,
+"words": [
+[
+"Nobody",
+18.77
+],
+[
+"buys",
+19.01
+],
+[
+"a",
+19.29
+],
+[
+"house.",
+19.45
+]
+]
+},
+{
+"id": "peace",
+"text": "They buy peace of mind.",
+"t": 20.189,
+"d": 1.19,
+"words": [
+[
+"They",
+20.19
+],
+[
+"buy",
+20.27
+],
+[
+"peace",
+20.43
+],
+[
+"of",
+20.71
+],
+[
+"mind.",
+20.87
+]
+]
+},
+{
+"id": "chase",
+"text": "Three years from now, the agent who only pitches is still chasing strangers,",
+"t": 21.929,
+"d": 4.065,
+"words": [
+[
+"Three",
+21.93
+],
+[
+"years",
+22.11
+],
+[
+"from",
+22.37
+],
+[
+"now,",
+22.63
+],
+[
+"the",
+23.13
+],
+[
+"agent",
+23.21
+],
+[
+"who",
+23.51
+],
+[
+"only",
+23.73
+],
+[
+"pitches",
+23.97
+],
+[
+"is",
+24.31
+],
+[
+"still",
+24.57
+],
+[
+"chasing",
+24.79
+],
+[
+"strangers.",
+25.17
+]
+]
+},
+{
+"id": "trust",
+"text": "while the agent people trust gets a new buyer from every old one.",
+"t": 26.193,
+"d": 3.187,
+"words": [
+[
+"while",
+26.19
+],
+[
+"the",
+26.31
+],
+[
+"agent",
+26.47
+],
+[
+"people",
+26.69
+],
+[
+"trust",
+26.97
+],
+[
+"gets",
+27.29
+],
+[
+"a",
+27.55
+],
+[
+"new",
+27.73
+],
+[
+"buyer",
+27.83
+],
+[
+"from",
+28.11
+],
+[
+"every",
+28.39
+],
+[
+"old",
+28.69
+],
+[
+"one.",
+28.95
+]
+]
+},
+{
+"id": "no",
+"text": "Every top agent you look up to heard no a thousand times.",
+"t": 29.931,
+"d": 2.771,
+"words": [
+[
+"Every",
+29.93
+],
+[
+"top",
+30.13
+],
+[
+"agent",
+30.35
+],
+[
+"you",
+30.63
+],
+[
+"look",
+30.81
+],
+[
+"up",
+30.95
+],
+[
+"to",
+31.09
+],
+[
+"heard",
+31.23
+],
+[
+"know",
+31.41
+],
+[
+"a",
+31.61
+],
+[
+"thousand",
+31.73
+],
+[
+"times.",
+32.01
+]
+]
+},
+{
+"id": "ask",
+"text": "They just asked better questions.",
+"t": 33.002,
+"d": 1.369,
+"words": [
+[
+"They",
+33.0
+],
+[
+"just",
+33.08
+],
+[
+"ask",
+33.26
+],
+[
+"better",
+33.48
+],
+[
+"questions.",
+33.72
+]
+]
+},
+{
+"id": "q1",
+"text": "Is this a home, or an investment?",
+"t": 34.621,
+"d": 1.599,
+"words": [
+[
+"Is",
+34.62
+],
+[
+"this",
+34.72
+],
+[
+"a",
+34.88
+],
+[
+"home",
+35.0
+],
+[
+"or",
+35.32
+],
+[
+"an",
+35.48
+],
+[
+"investment?",
+35.58
+]
+]
+},
+{
+"id": "q2",
+"text": "What scares you the most?",
+"t": 36.37,
+"d": 1.081,
+"words": [
+[
+"What",
+36.37
+],
+[
+"scares",
+36.49
+],
+[
+"you",
+36.75
+],
+[
+"the",
+36.91
+],
+[
+"most?",
+37.01
+]
+]
+},
+{
+"id": "q3",
+"text": "Who's deciding with you?",
+"t": 37.601,
+"d": 0.95,
+"words": [
+[
+"Who's",
+37.6
+],
+[
+"deciding",
+37.76
+],
+[
+"with",
+38.12
+],
+[
+"you?",
+38.34
+]
+]
+},
+{
+"id": "truth",
+"text": "They told the truth, even the ugly parts.",
+"t": 38.951,
+"d": 1.885,
+"words": [
+[
+"They",
+38.95
+],
+[
+"told",
+39.03
+],
+[
+"the",
+39.21
+],
+[
+"truth,",
+39.37
+],
+[
+"even",
+39.73
+],
+[
+"the",
+39.87
+],
+[
+"ugly",
+40.03
+],
+[
+"parts.",
+40.21
+]
+]
+},
+{
+"id": "follow",
+"text": "They followed up on day one, day three, day seven, day thirty,",
+"t": 41.236,
+"d": 3.244,
+"words": [
+[
+"They",
+41.24
+],
+[
+"followed",
+41.34
+],
+[
+"up",
+41.6
+],
+[
+"on",
+41.82
+],
+[
+"day",
+41.96
+],
+[
+"1,",
+42.12
+],
+[
+"day",
+42.64
+],
+[
+"3,",
+42.78
+],
+[
+"day",
+43.18
+],
+[
+"7,",
+43.28
+],
+[
+"day",
+43.8
+],
+[
+"30.",
+43.96
+]
+]
+},
+{
+"id": "friends",
+"text": "until that same buyer started sending them friends.",
+"t": 44.63,
+"d": 2.438,
+"words": [
+[
+"until",
+44.63
+],
+[
+"that",
+44.85
+],
+[
+"same",
+45.03
+],
+[
+"buyer",
+45.29
+],
+[
+"started",
+45.57
+],
+[
+"sending",
+45.95
+],
+[
+"them",
+46.29
+],
+[
+"friends.",
+46.51
+]
+]
+},
+{
+"id": "list",
+"text": "So stop sending the price list first.",
+"t": 47.568,
+"d": 1.68,
+"words": [
+[
+"So",
+47.57
+],
+[
+"stop",
+47.69
+],
+[
+"sending",
+47.91
+],
+[
+"the",
+48.19
+],
+[
+"price",
+48.33
+],
+[
+"list",
+48.51
+],
+[
+"first.",
+48.73
+]
+]
+},
+{
+"id": "guide",
+"text": "Nobody needs another salesman. They need a guide.",
+"t": 49.598,
+"d": 2.541,
+"words": [
+[
+"Nobody",
+49.6
+],
+[
+"needs",
+49.84
+],
+[
+"another",
+50.14
+],
+[
+"salesman.",
+50.38
+],
+[
+"They",
+51.3
+],
+[
+"need",
+51.4
+],
+[
+"a",
+51.58
+],
+[
+"guide.",
+51.66
+]
+]
+},
+{
+"id": "be",
+"text": "Be the guide.",
+"t": 52.49,
+"d": 0.709,
+"words": [
+[
+"Be",
+52.49
+],
+[
+"the",
+52.59
+],
+[
+"guide.",
+52.71
+]
+]
+},
+{
+"id": "more",
+"text": "Ask more.",
+"t": 53.599,
+"d": 0.731,
+"words": [
+[
+"Ask",
+53.6
+],
+[
+"more.",
+53.86
+]
+]
+},
+{
+"id": "less",
+"text": "Talk less.",
+"t": 54.53,
+"d": 0.727,
+"words": [
+[
+"Talk",
+54.53
+],
+[
+"less.",
+54.73
+]
+]
+},
+{
+"id": "any",
+"text": "Anybody can sell a house.",
+"t": 55.557,
+"d": 1.263,
+"words": [
+[
+"Anybody",
+55.56
+],
+[
+"can",
+55.78
+],
+[
+"sell",
+56.06
+],
+[
+"a",
+56.26
+],
+[
+"house.",
+56.38
+]
+]
+},
+{
+"id": "almost",
+"text": "Almost nobody sells trust.",
+"t": 57.17,
+"d": 1.537,
+"words": [
+[
+"Almost",
+57.17
+],
+[
+"nobody",
+57.43
+],
+[
+"sells",
+57.77
+],
+[
+"trust.",
+58.09
+]
+]
+}
+]
+}
