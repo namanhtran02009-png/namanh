@@ -1,0 +1,925 @@
+{
+"total": 57.69,
+"lines": [
+{
+"id": "h",
+"text": "Nobody is watching you.",
+"t": 0.35,
+"d": 1.434,
+"words": [
+[
+"Nobody",
+0.35
+],
+[
+"is",
+0.65
+],
+[
+"watching",
+0.91
+],
+[
+"you.",
+1.25
+]
+]
+},
+{
+"id": "p1",
+"text": "You didn't post it.",
+"t": 2.384,
+"d": 0.942,
+"words": [
+[
+"You",
+2.38
+],
+[
+"didn't",
+2.5
+],
+[
+"post",
+2.78
+],
+[
+"it.",
+2.98
+]
+]
+},
+{
+"id": "p2",
+"text": "You didn't say it.",
+"t": 3.476,
+"d": 0.855,
+"words": [
+[
+"You",
+3.48
+],
+[
+"didn't",
+3.6
+],
+[
+"say",
+3.92
+],
+[
+"it.",
+4.1
+]
+]
+},
+{
+"id": "p3",
+"text": "You didn't wear it.",
+"t": 4.481,
+"d": 0.857,
+"words": [
+[
+"you",
+4.48
+],
+[
+"didn't",
+4.62
+],
+[
+"wear",
+4.92
+],
+[
+"it",
+5.1
+]
+]
+},
+{
+"id": "why",
+"text": "Because what would people think?",
+"t": 5.538,
+"d": 1.343,
+"words": [
+[
+"Because",
+5.54
+],
+[
+"what",
+5.74
+],
+[
+"would",
+5.98
+],
+[
+"people",
+6.12
+],
+[
+"think?",
+6.36
+]
+]
+},
+{
+"id": "truth",
+"text": "Want the truth?",
+"t": 7.381,
+"d": 0.966,
+"words": [
+[
+"Want",
+7.38
+],
+[
+"the",
+7.56
+],
+[
+"truth?",
+7.76
+]
+]
+},
+{
+"id": "not",
+"text": "They're not thinking about you.",
+"t": 8.697,
+"d": 1.207,
+"words": [
+[
+"They're",
+8.7
+],
+[
+"not",
+8.82
+],
+[
+"thinking",
+8.94
+],
+[
+"about",
+9.26
+],
+[
+"you.",
+9.54
+]
+]
+},
+{
+"id": "busy",
+"text": "They're too busy worrying what you think of them.",
+"t": 10.254,
+"d": 2.134,
+"words": [
+[
+"They're",
+10.26
+],
+[
+"too",
+10.42
+],
+[
+"busy",
+10.6
+],
+[
+"worrying",
+10.86
+],
+[
+"what",
+11.26
+],
+[
+"you",
+11.52
+],
+[
+"think",
+11.66
+],
+[
+"of",
+11.88
+],
+[
+"them.",
+12.06
+]
+]
+},
+{
+"id": "name",
+"text": "Name one embarrassing thing a stranger did last month.",
+"t": 12.938,
+"d": 2.71,
+"words": [
+[
+"Name",
+12.94
+],
+[
+"one",
+13.12
+],
+[
+"embarrassing",
+13.36
+],
+[
+"thing",
+13.88
+],
+[
+"a",
+14.16
+],
+[
+"stranger",
+14.28
+],
+[
+"did",
+14.66
+],
+[
+"last",
+14.92
+],
+[
+"month.",
+15.16
+]
+]
+},
+{
+"id": "cant",
+"text": "You can't.",
+"t": 16.148,
+"d": 0.776,
+"words": [
+[
+"You",
+16.15
+],
+[
+"can't.",
+16.27
+]
+]
+},
+{
+"id": "yours",
+"text": "And nobody remembers yours.",
+"t": 17.224,
+"d": 1.333,
+"words": [
+[
+"and",
+17.23
+],
+[
+"nobody",
+17.35
+],
+[
+"remembers",
+17.57
+],
+[
+"yours.",
+17.99
+]
+]
+},
+{
+"id": "stage",
+"text": "You built a whole stage in your head,",
+"t": 19.057,
+"d": 1.816,
+"words": [
+[
+"You",
+19.06
+],
+[
+"built",
+19.18
+],
+[
+"a",
+19.42
+],
+[
+"whole",
+19.54
+],
+[
+"stage",
+19.72
+],
+[
+"in",
+20.02
+],
+[
+"your",
+20.28
+],
+[
+"head.",
+20.4
+]
+]
+},
+{
+"id": "aud",
+"text": "filled it with an audience,",
+"t": 21.023,
+"d": 1.361,
+"words": [
+[
+"filled",
+21.03
+],
+[
+"it",
+21.25
+],
+[
+"with",
+21.45
+],
+[
+"an",
+21.63
+],
+[
+"audience",
+21.77
+]
+]
+},
+{
+"id": "empty",
+"text": "and every single chair is empty.",
+"t": 22.584,
+"d": 1.924,
+"words": [
+[
+"and",
+22.58
+],
+[
+"every",
+22.7
+],
+[
+"single",
+23.02
+],
+[
+"chair",
+23.34
+],
+[
+"is",
+23.72
+],
+[
+"empty.",
+23.94
+]
+]
+},
+{
+"id": "price",
+"text": "But it still costs you.",
+"t": 25.059,
+"d": 1.295,
+"words": [
+[
+"but",
+25.05
+],
+[
+"it",
+25.15
+],
+[
+"still",
+25.27
+],
+[
+"costs",
+25.55
+],
+[
+"you",
+25.95
+]
+]
+},
+{
+"id": "c1",
+"text": "The job you didn't ask for.",
+"t": 26.704,
+"d": 1.442,
+"words": [
+[
+"The",
+26.7
+],
+[
+"job",
+26.82
+],
+[
+"you",
+27.06
+],
+[
+"didn't",
+27.2
+],
+[
+"ask",
+27.5
+],
+[
+"for.",
+27.72
+]
+]
+},
+{
+"id": "c2",
+"text": "The person you never talked to.",
+"t": 28.296,
+"d": 1.517,
+"words": [
+[
+"the",
+28.29
+],
+[
+"person",
+28.37
+],
+[
+"you",
+28.63
+],
+[
+"never",
+28.85
+],
+[
+"talked",
+29.03
+],
+[
+"to.",
+29.39
+]
+]
+},
+{
+"id": "c3",
+"text": "The idea you kept to yourself.",
+"t": 29.963,
+"d": 1.445,
+"words": [
+[
+"The",
+29.96
+],
+[
+"idea",
+30.04
+],
+[
+"you",
+30.36
+],
+[
+"kept",
+30.54
+],
+[
+"to",
+30.72
+],
+[
+"yourself.",
+30.88
+]
+]
+},
+{
+"id": "laugh",
+"text": "And yeah, somebody might laugh.",
+"t": 31.908,
+"d": 1.572,
+"words": [
+[
+"And",
+31.91
+],
+[
+"yeah",
+32.07
+],
+[
+"somebody",
+32.33
+],
+[
+"might",
+32.71
+],
+[
+"laugh",
+33.07
+]
+]
+},
+{
+"id": "ten",
+"text": "For ten seconds.",
+"t": 33.73,
+"d": 0.933,
+"words": [
+[
+"for",
+33.73
+],
+[
+"10",
+33.83
+],
+[
+"seconds.",
+34.07
+]
+]
+},
+{
+"id": "phone",
+"text": "Then they go right back to their phone.",
+"t": 34.913,
+"d": 1.855,
+"words": [
+[
+"Then",
+34.92
+],
+[
+"they",
+35.08
+],
+[
+"go",
+35.24
+],
+[
+"right",
+35.42
+],
+[
+"back",
+35.62
+],
+[
+"to",
+35.88
+],
+[
+"their",
+36.08
+],
+[
+"phone.",
+36.22
+]
+]
+},
+{
+"id": "sec",
+"text": "Ten seconds of awkward,",
+"t": 37.268,
+"d": 1.31,
+"words": [
+[
+"10",
+37.27
+],
+[
+"seconds",
+37.47
+],
+[
+"of",
+37.79
+],
+[
+"awkward",
+38.05
+]
+]
+},
+{
+"id": "yrs",
+"text": "or ten years of what if.",
+"t": 38.778,
+"d": 1.317,
+"words": [
+[
+"or",
+38.78
+],
+[
+"10",
+38.88
+],
+[
+"years",
+39.18
+],
+[
+"of",
+39.44
+],
+[
+"what",
+39.64
+],
+[
+"if?",
+39.84
+]
+]
+},
+{
+"id": "pick",
+"text": "Pick one.",
+"t": 40.445,
+"d": 0.774,
+"words": [
+[
+"Pick",
+40.45
+],
+[
+"one.",
+40.65
+]
+]
+},
+{
+"id": "b1",
+"text": "So be bad at it.",
+"t": 41.769,
+"d": 0.992,
+"words": [
+[
+"So",
+41.77
+],
+[
+"be",
+41.95
+],
+[
+"bad",
+42.09
+],
+[
+"at",
+42.37
+],
+[
+"it",
+42.57
+]
+]
+},
+{
+"id": "b2",
+"text": "Be new at it.",
+"t": 42.911,
+"d": 0.836,
+"words": [
+[
+"Be",
+42.91
+],
+[
+"new",
+43.03
+],
+[
+"at",
+43.27
+],
+[
+"it.",
+43.57
+]
+]
+},
+{
+"id": "b3",
+"text": "Be seen trying.",
+"t": 43.897,
+"d": 1.008,
+"words": [
+[
+"Be",
+43.9
+],
+[
+"seen",
+44.0
+],
+[
+"trying.",
+44.26
+]
+]
+},
+{
+"id": "week",
+"text": "This week, do one thing that scares you.",
+"t": 45.405,
+"d": 1.889,
+"words": [
+[
+"This",
+45.41
+],
+[
+"week,",
+45.55
+],
+[
+"do",
+45.91
+],
+[
+"one",
+46.01
+],
+[
+"thing",
+46.19
+],
+[
+"that",
+46.37
+],
+[
+"scares",
+46.55
+],
+[
+"you.",
+46.85
+]
+]
+},
+{
+"id": "t1",
+"text": "Send the message.",
+"t": 47.544,
+"d": 1.112,
+"words": [
+[
+"Send",
+47.55
+],
+[
+"the",
+47.83
+],
+[
+"message.",
+47.99
+]
+]
+},
+{
+"id": "t2",
+"text": "Raise your hand.",
+"t": 48.806,
+"d": 0.97,
+"words": [
+[
+"Raise",
+48.81
+],
+[
+"your",
+49.05
+],
+[
+"hand.",
+49.29
+]
+]
+},
+{
+"id": "t3",
+"text": "Walk in alone.",
+"t": 49.926,
+"d": 0.844,
+"words": [
+[
+"Walk",
+49.93
+],
+[
+"in",
+50.13
+],
+[
+"alone.",
+50.31
+]
+]
+},
+{
+"id": "end",
+"text": "Nobody is watching you.",
+"t": 51.27,
+"d": 1.307,
+"words": [
+[
+"Nobody",
+51.27
+],
+[
+"is",
+51.55
+],
+[
+"watching",
+51.81
+],
+[
+"you",
+52.11
+]
+]
+},
+{
+"id": "sad",
+"text": "And that's not sad.",
+"t": 52.877,
+"d": 1.055,
+"words": [
+[
+"And",
+52.88
+],
+[
+"that's",
+53.0
+],
+[
+"not",
+53.24
+],
+[
+"sad.",
+53.36
+]
+]
+},
+{
+"id": "free",
+"text": "That's freedom.",
+"t": 54.782,
+"d": 0.909,
+"words": [
+[
+"That's",
+54.79
+],
+[
+"freedom.",
+55.05
+]
+]
+}
+]
+}
