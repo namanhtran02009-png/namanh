@@ -38,6 +38,12 @@ def word(n, s, width, depth, front, side, size=400):
     rim = np.isin(np.arange(n), np.arange(nf)) & ~er[yx[:, 0].astype(int).clip(0, h - 1), yx[:, 1].astype(int).clip(0, w - 1)]; c[rim] *= 1.8
     return p.astype(np.float32), c.astype(np.float32), yx[:, 1] / w
 
+def grid(n, y, size=7, gap=.5):
+    """A floor of thin glowing lines that fades with distance."""
+    a = (U(n, 2) - .5) * 2 * size; i = np.arange(n); ax = i % 2; a[i, ax] = np.round(a[i, ax] / gap) * gap + R.normal(size=n) * .004
+    far = np.exp(-(np.linalg.norm(a, axis=1) / (size * .55)) ** 2)[:, None]; dash = (np.sin(a[i, 1 - ax] * 5 + a[i, ax] * 40) > .93)[:, None]
+    return np.stack([a[:, 0], np.full(n, y), a[:, 1]], 1), (BLUE * .5 + PINK * .1 + dash * HOT * 3) * far
+
 def sphere(n): v = R.normal(size=(n, 3)).astype(np.float32); return v / np.linalg.norm(v, axis=1)[:, None]
 
 # one token, then a galaxy of them
@@ -71,7 +77,11 @@ glow = np.stack([WHITE * [1, .62, .3], HOT * 1.1, PINK, TEAL, WHITE * [1, .7, .4
 m = N - n; gx = (U(m, 2) - .5) * 9; road = np.abs((gx / .5) % 1 - .5) < .14; onroad = road.any(1); lane = np.abs(np.abs((gx / .5) % 1 - .5) - .06) < .018
 car = ((lane[:, 0] & (np.sin(gx[:, 1] * 23 + np.floor(gx[:, 0] / .5) * 5) > .3)) | (lane[:, 1] & (np.sin(gx[:, 0] * 23 + np.floor(gx[:, 1] / .5) * 3) > .3)))
 gp = np.stack([gx[:, 0], np.zeros(m), gx[:, 1]], 1); gc = np.where(onroad[:, None], np.float32([.035, .03, .05]), np.float32([.02, .02, .035]))
+s = 50_000; a = U(s) * 6.2832; o = R.integers(7, size=s); hue = np.stack([HOT * 2.4, PINK * 1.8, TEAL * 1.8])[o % 3]   # trails of light circling the towers
+gp[:s] = np.stack([np.cos(a) * (1.25 + .3 * o), .5 + .27 * o + .22 * np.sin(a * 2 + o), np.sin(a) * (1.25 + .3 * o)], 1) + R.normal(size=(s, 3)) * .006
+gc[:s] = hue * ((a / 6.2832 * 3 + o * .37) % 1)[:, None] ** 3 * 1.6; car[:s] = False
 side = (np.where(lane[:, 0], (gx[:, 0] / .5) % 1, (gx[:, 1] / .5) % 1) > .5)[:, None]; cars = np.where(side, HOT * 3.2, WHITE * 2.4)
+np.save(f'{D}/towers.npy', [[c[0], 2 * h[1], c[2]] for c, h, k in zip(C, H, K) if h[0] > .14 and 2 * h[1] > .9])
 P = np.concatenate([p, gp]); fade = np.exp(-(np.linalg.norm(P[:, [0, 2]], axis=1) / 3.6) ** 4)[:, None]
 on = (win & (wid < .55))[:, None]
 save('city0', P, np.concatenate([base, gc]) * fade)
@@ -86,7 +96,7 @@ u2 = np.where(frame, np.select([e == 0, e == 1], [-.07, 1.07], u * 1.14 - .07), 
 ang = (cx + .5 + (u2 - .5) * .8 - CX / 2) * .1; Y = (CY / 2 - cy - .5 + (v2 - .5) * .84) * .42; rad = 4.2 - .05 * line
 P = np.stack([rad * np.sin(ang), Y, -rad * np.cos(ang)], 1); tone = np.where(line, 1.5, np.where(area, .1 + .35 * v2 ** 2, .28))[:, None]
 c0 = (BLUE * .8 + TEAL * .7) * tone; save('wall0', P, c0, .9); c1 = np.where(bad[:, None], HOT * 2.6 * tone, c0 * .3); save('wall1', P, c1, .9, 0)
-np.save(f'{D}/bad.npy', P[bad].mean(0))
+np.save(f'{D}/bad.npy', P[bad].mean(0)); np.save(f'{D}/charts.npy', [P[k == i].mean(0) for i in range(CX * CY)])
 
 # a jigsaw: thrown pieces, then the finished picture
 pic, ids = (np.asarray(Image.open(f'{D}/{f}.png').convert('RGB'), np.float32) for f in ('pic', 'ids')); h, w = pic.shape[:2]
@@ -100,33 +110,33 @@ ax = sphere(96); an = U(96) * 5 + 1; loc = (flat - mid[pid]).astype(np.float32);
 rot = loc * np.cos(T) + np.cross(A, loc) * np.sin(T) + A * (A * loc).sum(1)[:, None] * (1 - np.cos(T))
 away = sphere(96) * (np.array([3.4, 2., 1.7]) * (.55 + .45 * U(96, 1))) + [0, 0, 1.2]
 save('pieces', rot + away[pid], c * .9); od = np.argsort(np.argsort((np.arange(96) % 12) + (np.arange(96) // 12) * 1.6 + U(96) * 5)) / 95
-save('puzzle', flat, c, 1, od[pid])
+save('puzzle', flat, c, 1, od[pid]); np.savez(f'{D}/jig.npz', away=away, mid=mid, od=od)
 
 # 100 blocks per model, one per percent solved
 def blocks(x0): return [[x0 + (i % 10 - 4.5) * .2, (i // 10 - 4.5) * .2 - .25, 0] for i in range(100)]
-n = 760_000; p, nr, b, _, _ = boxes(n, blocks(-1.5) + blocks(1.5), [[.082, .082, .082]] * 200); idx, new = b % 100, b >= 100
+n = 660_000; p, nr, b, _, _ = boxes(n, blocks(-1.5) + blocks(1.5), [[.082, .082, .082]] * 200); idx, new = b % 100, b >= 100
 L = lit(nr, base=.25); off = np.float32([.05, .05, .085]) * L * 1.6
 t1, k1, _ = word(90_000, '31%', 1.05, .1, WHITE * .75, BLUE * .3); t2, k2, _ = word(90_000, '56%', 1.35, .14, HOT * 2.2, HOT * .5)
 t3, k3, _ = word(30_000, 'Opus 5.5', .8, .03, WHITE * .7, BLUE * .2); t4, k4, _ = word(30_000, 'Opus 5.6', .8, .03, WHITE * 1.4, HOT * .4)
-P = np.concatenate([p, t1 + [-1.5, 1.12, 0], t2 + [1.5, 1.17, 0], t3 + [-1.5, -1.5, 0], t4 + [1.5, -1.5, 0]]); T = np.concatenate([k1, k2, k3, k4])
+P = np.concatenate([p, t1 + [-1.5, 1.12, 0], t2 + [1.5, 1.17, 0], t3 + [-1.5, -1.5, 0], t4 + [1.5, -1.5, 0], (fl := grid(100_000, -1.72))[0]]); T = np.concatenate([k1, k2, k3, k4])
 full = np.where(new[:, None], (idx < 56)[:, None] * (HOT * 1.9), (idx < 31)[:, None] * (BLUE * .9 + WHITE * .16)) * L
-save('bars0', P, np.concatenate([off, T * np.repeat([.02, 1], [180_000, 60_000])[:, None]]))
-save('bars1', P, np.concatenate([np.where(full.sum(1, keepdims=True) > 0, full, off), T]), 1, np.concatenate([idx / 60, np.full(180_000, .75), np.zeros(60_000)]).clip(0, 1))
+save('bars0', P, np.concatenate([off, T * np.repeat([.02, 1], [180_000, 60_000])[:, None], fl[1]]))
+save('bars1', P, np.concatenate([np.where(full.sum(1, keepdims=True) > 0, full, off), T, fl[1]]), 1, np.concatenate([idx / 60, np.full(180_000, .75), np.zeros(160_000)]).clip(0, 1))
 
 # a computer
 def screen(f):
     im = np.asarray(Image.open(f'{D}/{f}.png').convert('RGB'), np.float32); return (im[SY, SX] / 255) ** 2.2
 n = 720_000; s = U(n, 2); SY, SX = (s[:, 0] * 860).astype(int), (s[:, 1] * 1100).astype(int)
 scr = np.stack([(s[:, 1] - .5) * 3.3, (.5 - s[:, 0]) * 2.58, np.full(n, .06)], 1)
-p, nr, b, _, _ = boxes(N - n, [[0, 1.38, 0], [0, -1.4, 0], [-1.74, 0, 0], [1.74, 0, 0], [0, 0, -.12], [0, -1.62, -.1], [0, -1.82, .1]] + [[(i - 6.5) * .21, -1.84, .75 + j * .2] for i in range(14) for j in range(4)],
+fl = grid(70_000, -1.95); p, nr, b, _, _ = boxes(N - n - 70_000, [[0, 1.38, 0], [0, -1.4, 0], [-1.74, 0, 0], [1.74, 0, 0], [0, 0, -.12], [0, -1.62, -.1], [0, -1.82, .1]] + [[(i - 6.5) * .21, -1.84, .75 + j * .2] for i in range(14) for j in range(4)],
     [[1.83, .09, .12], [1.83, .11, .12], [.09, 1.3, .12], [.09, 1.3, .12], [1.7, 1.3, .08], [.2, .16, .08], [.75, .03, .4]] + [[.085, .03, .075]] * 56)
-body = np.float32([.3, .29, .36]) * lit(nr, base=.2); keys = b >= 7; body[keys] = body[keys] * .9 + BLUE * .1; P = np.concatenate([scr, p])
+body = np.float32([.3, .29, .36]) * lit(nr, base=.2); keys = b >= 7; body[keys] = body[keys] * .9 + BLUE * .1; P = np.concatenate([scr, p, fl[0]]); body = np.concatenate([body, fl[1]])
 save('boot', P, np.concatenate([screen('boot') * 2.6 + .012, body])); save('desk', P, np.concatenate([screen('desk') * 1.25, body]), 1, np.concatenate([s[:, 0], U(N - n)]))
 
 # a typo, caught: the letters K and C change places
-one = [word(N // 6 + (i < N % 6), ch, .8, .3, WHITE * 1.05, HOT * .8) for i, ch in enumerate('CHEKCS')]
+fl = grid(160_000, -1.1); one = [word(140_000, ch, .8, .3, WHITE * 1.05, HOT * .8) for i, ch in enumerate('CHEKCS')]
 def spell(xs, ys, zs, hot):
-    P = np.concatenate([o[0] / [1, 1, 1] + [xs[i], ys[i], zs[i]] for i, o in enumerate(one)]); return P, np.concatenate([o[1] * (HOT * 2 if i in (3, 4) and hot else 1) for i, o in enumerate(one)])
+    P = np.concatenate([o[0] / [1, 1, 1] + [xs[i], ys[i], zs[i]] for i, o in enumerate(one)] + [fl[0]]); return P, np.concatenate([o[1] * (HOT * 2 if i in (3, 4) and hot else 1) for i, o in enumerate(one)] + [fl[1]])
 X = (np.arange(6) - 2.5) * .9; Y = X.copy(); Y[[3, 4]] = X[[4, 3]]; mid = X.copy(); mid[[3, 4]] = X[3:5].mean(); O = np.zeros(6)
 save('typo', *spell(X, O, O, 0)); save('typo2', *spell(X, O, O, 1), 1, 0); save('swap', *spell(mid, [0, 0, 0, .95, -.95, 0], [0, 0, 0, .5, -.3, 0], 1), 1, 0); save('fixed', *spell(Y, O, O, 0), 1, 0)
 
@@ -135,6 +145,15 @@ n = 640_000; p, c, _ = word(n, '5.6', 3.3, .55, HOT * 1.5, PINK * .55); m = N - 
 ring = np.stack([r * np.cos(a), R.normal(size=m) * .035 - .1 + .2 * np.sin(a) * 0, r * np.sin(a)], 1); tt = .5; ring = ring @ np.float32([[np.cos(tt), np.sin(tt), 0], [-np.sin(tt), np.cos(tt), 0], [0, 0, 1]])
 rc = (WHITE * np.exp(-(r - 2.6) * 3)[:, None] + PINK * .7 + BLUE * np.clip(r - 3, 0, 1)[:, None] * 2) * (.15 + 1.6 * U(m, 1) ** 4)
 save('name', np.concatenate([p, ring]), np.concatenate([c, rc]), np.concatenate([np.ones(n), np.zeros(m)]))
+
+# 3, 2, 1: a digit inside a dial that sweeps round once a second
+def count(s, front, rim):
+    f = 620_000; d, dc, _ = word(f, s, {'1': .72}.get(s, 1.0), .3, front, rim); n = N - f; i = np.arange(n); a = U(n); k = i % 4
+    t = np.round(a * 100) / 100; a = np.where(k < 2, t + R.normal(size=n) * .0006, a); big = np.round(t * 100) % 10 == 0
+    r = np.select([k < 2, k == 2], [1.02 + U(n) * np.where(big, .13, .06), .96 + R.normal(size=n) * .004], 1.22 + R.normal(size=n) * .004); half = (k == 3) & ((a * 8) % 1 > .55); r[half] = 1.27
+    p = np.stack([np.sin(a * 6.2832) * r, np.cos(a * 6.2832) * r, -.15 + .12 * (k == 3)], 1); c = np.where((big & (k < 2))[:, None], rim * 3, rim * 1.3)
+    save('n' + s, np.concatenate([d, p]), np.concatenate([dc, c]), 1, np.concatenate([np.zeros(f), a.clip(0, 1)]))
+count('3', WHITE * 1.1, BLUE * .9 + TEAL * .4); count('2', PINK * 1.9, PINK * .7); count('1', HOT * 2.4, HOT * .8)
 
 # the opening screen: a terminal, typed one letter at a time (letters fly in from the front)
 MONO = '/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-%s.ttf'; sw, sh = 1800, 900

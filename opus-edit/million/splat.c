@@ -12,8 +12,9 @@
 #define DUST 7000
 typedef struct { float x, y, z, d, r, g, b, s; } Pt;
 typedef struct { float e[3], r[3], u[3], f[3], z; } Cam;
-typedef struct { float A, B, k0, k1, stag, amp, swirl, size, reveal, expo, focus, lens, flare, t, wob, dust; Cam c0, c1; } Frame;
+typedef struct { float A, B, k0, k1, stag, amp, swirl, size, reveal, expo, focus, lens, flare, t, wob, dust, split, ring, shock; Cam c0, c1; } Frame;
 typedef struct { float t0, t1; int x, y, w, h; long off; } Text;
+typedef struct { float fi, x0, y0, x1, y1, r, g, b; } Line;
 typedef struct { float X, Y, z, r, g, b, s, pr; } Q;
 static int W, H; static float *C, *G, *Z, *bl[7]; static int bw[7], bh[7];
 static inline float hsh(uint32_t n) { n = (n ^ 61) ^ (n >> 16); n *= 9; n ^= n >> 4; n *= 0x27d4eb2d; n ^= n >> 15; return n * 2.3283064e-10f; }
@@ -57,8 +58,9 @@ int main(int n, char **v) {
   char *names = slurp(v[1], "shapes.txt", &nb); Pt *S[32]; int ns = 0; for (char *t = strtok(names, "\n"); t; t = strtok(0, "\n")) S[ns++] = map(v[1], t);
   Frame *F = slurp(v[1], "frames.bin", &nb); int nf = nb / sizeof(Frame);
   char *list = slurp(v[1], "text.txt", &nl); uint8_t *px = slurp(v[1], "text.bin", &nt); static float tone[8192]; for (int i = 0; i < 8192; i++) tone[i] = powf(film(i / 1500.f * (i / 1500.f)), 1 / 2.2f);
-  static Text T[4000]; int nT = 0;
-  for (char *t = strtok(list, "\n"); t && nT < 4000; t = strtok(0, "\n")) { Text *q = T + nT; if (sscanf(t, "%f %f %d %d %d %d %ld", &q->t0, &q->t1, &q->x, &q->y, &q->w, &q->h, &q->off) == 7) nT++; }
+  long nq; Line *ln = slurp(v[1], "lines.bin", &nq); nq /= sizeof(Line);
+  static Text T[60000]; int nT = 0;
+  for (char *t = strtok(list, "\n"); t && nT < 60000; t = strtok(0, "\n")) { Text *q = T + nT; if (sscanf(t, "%f %f %d %d %d %d %ld", &q->t0, &q->t1, &q->x, &q->y, &q->w, &q->h, &q->off) == 7) nT++; }
   C = malloc(16L * W * H); G = malloc(16L * W * H); Z = malloc(4L * W * H); Q *q = malloc(sizeof(Q) * N); float (*nd)[3] = malloc(12L * N); uint8_t *o = malloc(3L * W * H); float *L = malloc(12L * W * H);
   for (int i = 0; i < 7; i++) { bw[i] = W >> (i + 1); bh[i] = H >> (i + 1); bl[i] = malloc(12L * bw[i] * bh[i]); }
   for (int i = 0; i < N; i++) { float a = hsh(i * 3) * 6.2832f, z = hsh(i * 3 + 1) * 2 - 1, r = sqrtf(1 - z * z), m = powf(hsh(i * 3 + 2), .6f); nd[i][0] = cosf(a) * r * m; nd[i][1] = z * m; nd[i][2] = sinf(a) * r * m; }
@@ -75,11 +77,12 @@ int main(int n, char **v) {
         float fly = 4 * k * (1 - k), x = mix(A[i].x, B[i].x, k), y = mix(A[i].y, B[i].y, k), z = mix(A[i].z, B[i].z, k);
         float a = f->swirl * fly, ca = 1 - a * a * .5f + a * a * a * a / 24, sa = a - a * a * a / 6; if (f->swirl != 0) { ca = cosf(a); sa = sinf(a); }
         float X = x * ca + z * sa, m = f->amp * fly + f->wob; z = z * ca - x * sa; x = X + nd[i][0] * m; y += nd[i][1] * m; z += nd[i][2] * m;
+        float pulse = 0; if (f->shock > 0) { float q2 = (sqrtf(x * x + y * y + z * z) - f->ring) * 2.2f; pulse = f->shock / (1 + q2 * q2 * q2 * q2); float g1 = 1 + .05f * pulse; x *= g1; y *= g1; z *= g1; }   // light running outwards on the beat
         Cam *c = cm + (int)(h * 15.99f); float dx = x - c->e[0], dy = y - c->e[1], dz = z - c->e[2], d = dx * c->f[0] + dy * c->f[1] + dz * c->f[2], iz = d > .03f ? c->z * W / d : 0;
         float see = 1; if (f->reveal > 0) { float rx = x - o0, ry = y - o1, rz = z - o2; see = sat((f->reveal - sqrtf(rx * rx + ry * ry + rz * rz)) / (f->reveal * .12f)); }
         q[i].X = d > .03f ? W * .5f + iz * (dx * c->r[0] + dy * c->r[1] + dz * c->r[2]) : -1e6f; q[i].Y = H * .5f - iz * (dx * c->u[0] + dy * c->u[1] + dz * c->u[2]); q[i].z = d; q[i].pr = f->size * iz;
         q[i].r = mix(A[i].r, B[i].r, k) * see; q[i].g = mix(A[i].g, B[i].g, k) * see; q[i].b = mix(A[i].b, B[i].b, k) * see; q[i].s = mix(A[i].s, B[i].s, k) * (1 - .9f * fly * sat(f->amp * 2));
-        float hot = fly * fmaxf(0, f->amp - 2) * .5f * hsh(i * 23); q[i].r += hot; q[i].g += hot * .28f; q[i].b += hot * .08f;
+        float hot = fly * fmaxf(0, f->amp - 2) * .5f * hsh(i * 23); q[i].r += hot; q[i].g += hot * .28f; q[i].b += hot * .08f; pulse = 1 + 1.5f * pulse; q[i].r *= pulse; q[i].g *= pulse; q[i].b *= pulse;
       }
       for (int i = 0; i < N; i++) if (q[i].s > .6f) {
         int r = fminf(3, q[i].pr * .7f), x = (int)floorf(q[i].X), y = (int)floorf(q[i].Y); if (x < -r || y < -r || x >= W + r || y >= H + r) continue;
@@ -105,6 +108,10 @@ int main(int n, char **v) {
       float h = hsh(i * 17), w = f->dust * PASS * (30 + 14 * co) * sc * powf(hsh(i * 19), 3) / st * sat((d - .1f) * 3), r = h < .6f ? 1 : h < .8f ? 1 : .15f, g = h < .6f ? .35f : h < .8f ? .4f : .3f, bb = h < .6f ? .1f : h < .8f ? .6f : 1;
       for (int s = 0; s < st; s++) { float u = (s + .5f) / st; put(G, mix(X, X2, u), mix(Y, Y2, u), r, g, bb, w, co); }
     }
+    for (long j = 0; j < nq; j++) if ((int)ln[j].fi == fi) {   // tracking boxes, drawn as light so they glow with the picture
+      Line *l = ln + j; float dx = l->x1 - l->x0, dy = l->y1 - l->y0; int st = 1 + (int)(hypotf(dx, dy) / sc); if (st > 4000) continue;
+      for (int s = 0; s < st; s++) { float u = (s + .5f) / st; put(G, l->x0 + dx * u, l->y0 + dy * u, l->r, l->g, l->b, PASS * 2.2f * sc * sc / f->expo, .95f * sc); }
+    }
     for (long i = 0; i < (long)W * H; i++) { float w = fmaxf(PASS * .8f, C[4 * i + 3]); for (int c = 0; c < 3; c++) L[3 * i + c] = f->expo * (C[4 * i + c] / w + G[4 * i + c] / PASS); }
     float *src = L; int sw = W, sh = H;
     for (int l = 0; l < 7; l++) { float *d = bl[l]; for (int y = 0; y < bh[l]; y++) for (int x = 0; x < bw[l]; x++) for (int c = 0; c < 3; c++) { int x1 = 2 * x + 1 < sw, y1 = 2 * y + 1 < sh; float *p = src + 3 * (2L * y * sw + 2 * x) + c; float z = .25f * (p[0] + p[3 * x1] + p[3L * sw * y1] + p[3L * sw * y1 + 3 * x1]); d[3 * (y * bw[l] + x) + c] = l ? z : fminf(z, 30); } blur(d, bw[l], bh[l]); src = d; sw = bw[l]; sh = bh[l]; }
@@ -114,7 +121,7 @@ int main(int n, char **v) {
     for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
       float ux = (x + .5f) / W - .5f, uy = (y + .5f) / H - .5f, vg = 1 - 1.1f * (ux * ux + uy * uy); long i = (long)y * W + x;
       for (int c = 0; c < 3; c++) {
-        float ca = 1 + (c - 1) * .0022f, s = tap(L, W, H, (.5f + ux * ca) * W - .5f, (.5f + uy * ca) * H - .5f, c); if (c == 1) s = L[3 * i + 1];
+        float ca = 1 + (c - 1) * (.0022f + f->split), s = tap(L, W, H, (.5f + ux * ca) * W - .5f, (.5f + uy * ca) * H - .5f, c); if (c == 1) s = L[3 * i + 1];
         s += tap(bl[0], bw[0], bh[0], x * .5f - .25f, y * .5f - .25f, c);
         if (c == 0) vg *= 1 - .62f * sat((uy - .2f) * 5);   // darker floor for the captions
         float base[3] = {.0035f, .003f, .0065f}; s = tone[(int)fminf(8191, sqrtf(fmaxf(0, (s + base[c]) * vg)) * 1500)]; s += (hsh(i * 3 + fi * 7717) - .5f) * .022f; o[3 * i + c] = 255 * sat(s) + .5f;
