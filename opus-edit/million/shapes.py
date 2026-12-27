@@ -58,34 +58,35 @@ v = sphere(N); g = np.sin(v[:, 0] * 9) * np.sin(v[:, 1] * 11 + 1) * np.sin(v[:, 
 save('ball', v * (1 + .09 * g + .02 * R.normal(size=N))[:, None], (HOT * np.clip(.75 + g * 1.4, .06, 2)[:, None] + WHITE * np.clip(g * 2 - .5, 0, 1)[:, None] * 2) * (.4 + tw), 1)
 save('dot', v * (.012 * U(N, 1) ** .33), np.tile(HOT * .25 + WHITE * .2, (N, 1)), 0)
 
-# a city
-C, H, K = [], [], []
-for i in range(-6, 7):
-    for j in range(-6, 7):
-        d2 = i * i + j * j; x, z = i * .5, j * .5
-        if d2 < 3: h = [1.0, 1.35, 2.1][d2] if d2 else 2.7
-        else: h = (.22 + 1.5 * np.exp(-d2 / 14)) * (.45 + 1.1 * R.random())
-        w = .15 + .035 * R.random(); col = R.integers(5)
-        C.append([x, h / 2, z]); H.append([w, h / 2, w]); K.append(col)
-        if h > .9: C.append([x, h + .06 * h, z]); H.append([w * .62, .06 * h, w * .62]); K.append(col); C.append([x, h * 1.12 + .13, z]); H.append([.012, .13, .012]); K.append(9)
-n = 800_000; p, nr, b, ax, q = boxes(n, C, H); K = np.array(K)[b]; h2 = np.float32(H)[b]
-u = np.where(ax == 0, q[:, 2] * h2[:, 2], q[:, 0] * h2[:, 0]) + .2; fu, fv = u / .062, p[:, 1] / .075
-win = (ax != 1) & (np.abs(fu % 1 - .5) < .33) & (np.abs(fv % 1 - .5) < .3) & (p[:, 1] > .08)
-wid = (b * 7919 + fu.astype(int) * 104729 + fv.astype(int) * 1299709 + (ax * 2 + (nr.sum(1) > 0)) * 15485863) % 1000 / 1000
-base = np.float32([.17, .15, .19]) * lit(nr, (-.6, .3, .7), .16) * 1.5 * np.clip(.35 + p[:, 1:2] * .7, 0, 1.2); base[win] *= .35; base[K == 9] = HOT * 6
-glow = np.stack([WHITE * [1, .62, .3], HOT * 1.1, PINK, TEAL, WHITE * [1, .7, .42]])[np.minimum(K, 4)] * (1.0 + 1.6 * wid[:, None])
-m = N - n; gx = (U(m, 2) - .5) * 9; road = np.abs((gx / .5) % 1 - .5) < .14; onroad = road.any(1); lane = np.abs(np.abs((gx / .5) % 1 - .5) - .06) < .018
-car = ((lane[:, 0] & (np.sin(gx[:, 1] * 23 + np.floor(gx[:, 0] / .5) * 5) > .3)) | (lane[:, 1] & (np.sin(gx[:, 0] * 23 + np.floor(gx[:, 1] / .5) * 3) > .3)))
-gp = np.stack([gx[:, 0], np.zeros(m), gx[:, 1]], 1); gc = np.where(onroad[:, None], np.float32([.035, .03, .05]), np.float32([.02, .02, .035]))
-s = 50_000; a = U(s) * 6.2832; o = R.integers(7, size=s); hue = np.stack([HOT * 2.4, PINK * 1.8, TEAL * 1.8])[o % 3]   # trails of light circling the towers
-gp[:s] = np.stack([np.cos(a) * (1.25 + .3 * o), .5 + .27 * o + .22 * np.sin(a * 2 + o), np.sin(a) * (1.25 + .3 * o)], 1) + R.normal(size=(s, 3)) * .006
-gc[:s] = hue * ((a / 6.2832 * 3 + o * .37) % 1)[:, None] ** 3 * 1.6; car[:s] = False
-side = (np.where(lane[:, 0], (gx[:, 0] / .5) % 1, (gx[:, 1] / .5) % 1) > .5)[:, None]; cars = np.where(side, HOT * 3.2, WHITE * 2.4)
-np.save(f'{D}/towers.npy', [[c[0], 2 * h[1], c[2]] for c, h, k in zip(C, H, K) if h[0] > .14 and 2 * h[1] > .9])
-P = np.concatenate([p, gp]); fade = np.exp(-(np.linalg.norm(P[:, [0, 2]], axis=1) / 3.6) ** 4)[:, None]
-on = (win & (wid < .55))[:, None]
-save('city0', P, np.concatenate([base, gc]) * fade)
-save('city1', P, np.concatenate([np.where(on, glow, base), np.where(car[:, None], cars, gc)]) * fade, 1, np.concatenate([wid, U(m)]))
+# an architect's model: a blueprint of every floor, then the finished buildings in white with warm windows
+# x, z, half width, height, corner shape (2 round, 8 square), twist, taper
+B = np.array([[0, 0, .4, 2.65, 8, 2.6, .3], [-.95, .1, .27, 1.75, 2, 0, 0], [.95, -.15, .29, 2.0, 8, .5, .15], [.1, -1.0, .3, 1.5, 8, 0, .35], [-.15, 1.0, .27, 1.05, 3, -.7, 0],
+    [1.0, .85, .25, 1.25, 2, 0, .4], [-1.0, -.95, .27, 1.3, 8, 0, 0], [-1.05, 1.0, .3, .62, 8, 0, 0], [1.05, -1.1, .28, .85, 3, .6, 0], [1.75, .2, .22, .8, 8, 0, 0], [-1.75, -.3, .24, .95, 3, -.5, .2],
+    [.45, 1.75, .3, .42, 8, 0, 0], [-.5, -1.8, .27, .7, 2, 0, 0], [1.75, 1.35, .22, .5, 2, 0, 0], [-1.8, .8, .22, .55, 8, 0, 0], [1.6, -1.8, .25, .6, 8, 0, .3], [-1.6, 1.8, .24, .4, 2, 0, 0]])
+FL = .1; tall = np.round(B[:, 3] / FL).astype(int); n = 740_000; b = pick(B[:, 2] * (B[:, 3] + .25), n); bx, bz, bw, _, bp, bt, bq = B[b].T
+floor_ = (U(n) * tall[b]).astype(int); a = U(n) * 6.2832; roof = U(n) < .5 * bw / (B[b, 3] + bw); slab = ~roof & (U(n) < .42); glass = ~roof & ~slab
+def rim(a, y, out=1.):   # a point on the outline of the building at height y, and which way the wall faces
+    c, s = np.cos(a), np.sin(a); r = bw * (1 - bq * y / B[b, 3]) * out * (np.abs(c) ** bp + np.abs(s) ** bp) ** (-1 / bp); nx, nz = np.sign(c) * np.abs(c) ** (bp - 1), np.sign(s) * np.abs(s) ** (bp - 1); l = np.hypot(nx, nz) + 1e-9
+    w = bt * np.floor(y / FL + 1e-3) * FL / B[b, 3]; cw, sw = np.cos(w), np.sin(w); X, Z = c * r, s * r
+    return np.stack([bx + X * cw - Z * sw, y, bz + X * sw + Z * cw], 1), np.stack([(nx * cw - nz * sw) / l, np.zeros(n), (nx * sw + nz * cw) / l], 1)
+v = U(n); lip = slab & (U(n) < .4); y = np.where(roof, tall[b] * FL, floor_ * FL + np.where(slab, .024 * np.where(lip, 1, v), .024 + .076 * v))
+p, nr = rim(a, np.minimum(y, tall[b] * FL - 1e-4), np.where(roof, 1.07 * np.sqrt(v), np.where(lip, 1 + .07 * v, np.where(slab, 1.07, 1)))); p[:, 1] = y; nr[roof | lip] = [0, 1, 0]
+panes = np.maximum(8, np.round(bw * 60)); pane = np.floor(a / 6.2832 * panes); bar = glass & (np.abs(a / 6.2832 * panes % 1 - .5) > .42)
+warm = (b * 7919 + floor_ * 104729 + pane.astype(int) * 1299709) % 1000 / 1000; sky = np.clip(.5 + .5 * nr[:, 0], 0, 1)[:, None]
+c1 = np.float32([.8, .77, .76]) * lit(nr, (.3, .4, .87), .05) * .62; c1[glass] = (np.float32([.012, .03, .075]) + sky * [.02, .075, .17])[glass]; on = glass & (warm < .36) & ~bar; c1[on] = (WHITE * [1, .56, .24] * (.55 + .8 * v[:, None]))[on]; c1[slab & ~lip & (v < .35)] *= .45; c1[bar] *= 4
+crown = (b == 0) & (floor_ >= tall[0] - 2) & slab; c1[crown] = HOT * 2.6
+q, _ = rim(np.where(glass & (np.arange(n) % 5 == 0), np.round(a / 1.5708) * 1.5708 + .7854, a), np.where(glass & (np.arange(n) % 5 == 0), y, np.where(roof, tall[b] - 1e-3, floor_) * FL), 1.03)   # floors as single lines, plus the corners
+c0 = (BLUE * .3 + TEAL * .7 + WHITE * .05) * (.3 + .4 * (y / B[b, 3]))[:, None]; c0[b == 0] *= 1.7
+# the board: drawn streets, plot outlines, little trees
+m = N - n; T = 50_000; size = 2.45; g = (U(m, 2) - .5) * 2 * size; i = np.arange(m); line = i % 5 < 2; ax = i % 2; major = i % 3 == 0
+g[line, ax[line]] = (np.round(g[i, ax] / np.where(major, .5, .125)) * np.where(major, .5, .125) + R.normal(size=m) * .0025)[line]; gp = np.stack([g[:, 0], np.zeros(m), g[:, 1]], 1)
+gc = np.where(line[:, None], (BLUE * .25 + TEAL * .5) * np.where(major, 1.1, .3)[:, None], np.float32([.006, .02, .075]))
+spots = np.array([s for s in (U(900, 2) - .5) * 4.7 if (np.hypot(*(s - B[:, :2]).T) > B[:, 2] * 1.5 + .07).all()])[:90]; t = i[-T:] % len(spots); o = sphere(T); tr = (.035 + .03 * U(len(spots)))[t][:, None]
+trees = o * tr + np.stack([spots[t, 0], tr[:, 0] * 1.5, spots[t, 1]], 1); treec = np.float32([.16, .4, .2]) * lit(o, (.3, .4, .87), .06) * .9
+np.save(f'{D}/towers.npy', np.stack([B[:, 0], tall * FL, B[:, 1]], 1)[(B[:, 3] > .7) & (B[:, 0] > -.5)])   # the ones not hidden behind others; G0, G1 = gp.copy(), gp; G0[-T:, [0, 2]] = spots[t] + o[:, [0, 2]] / np.linalg.norm(o[:, [0, 2]], axis=1)[:, None] * tr; G0[-T:, 1] = .004; G1[-T:] = trees
+C1 = gc.copy(); C1[-T:] = treec; gc[-T:] = TEAL * .6; so = np.concatenate([np.full(n, .55), np.ones(m)])
+save('city0', np.concatenate([q, G0]), np.concatenate([c0, gc]), so)
+save('city1', np.concatenate([p, G1]), np.concatenate([c1, C1]), 1, np.concatenate([(y / 2.7).clip(0, 1) * .85 + U(n) * .15, U(m) * .3]))
 
 # 176 charts on a curved wall, one is wrong
 CX, CY = 22, 8; k = np.arange(N) % (CX * CY); cx, cy = k % CX, k // CX; bad = k == 4 * CX + 14; kind = U(N); u = U(N)

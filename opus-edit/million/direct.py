@@ -20,13 +20,13 @@ SHAPES = 'galaxy ball dot city0 city1 wall0 wall1 pieces puzzle bars0 bars1 boot
 SEG = [(-9, 'type0', 1, 0, 0, 0, .0042), (-6.1, 'type1', 1.0, 6, 0, 0, .0042), (-4.35, 'type2', .7, 6, 0, 0, .0042), (-3.1, 'num0', .7, .5, .9, .5, .0042), (-2.4, 'num1', 1.8, 20, 0, 0, .0042),
        (-1e-5, 'galaxy', 1e-6, 0, 0, 0, .0042), (7.1, 'ball', 2.6, .8, .3, 2.6, .0045), (9.75, 'dot', DROP - 3.05 - 9.75, .5, .2, 4, .0045),
        (DROP - 3, 'n3', .97, 4, .25, 1.2, .0045), (DROP - 2, 'n2', .97, 4, .25, 1.2, .0045), (DROP - 1, 'n1', .6, 1.6, .25, 1.2, .0045), (DROP - .36, 'dot', .34, .3, 0, 3, .0045),
-       (DROP, 'city0', 1.1, .5, 4.5, 1.2, .011), (DROP + 1.5, 'city1', 1.1, 1.5, 0, 0, .011),
+       (DROP, 'city0', 1.0, .5, 4.5, 1.2, .0062), (DROP + 1.36, 'city1', 1.45, 3, 0, 0, .0085),
        (WALL, 'wall0', .75, .5, 1.6, .8, .0085), (at(58.6), 'wall1', .12, 0, 0, 0, .0085),
        (JIG, 'pieces', .7, .5, 1.0, .6, .0055), (JIG + .75, 'puzzle', at(63.55) - JIG - .75, 4, 0, 0, .0055),
        (CODE, 'bars0', .5, .4, 1.0, .5, .0078), (CODE + .5, 'bars1', 1.0, 3, 0, 0, .0078),
        (PC, 'boot', .65, .5, 1.2, .8, .008), (at(68.66), 'desk', .4, 1, 0, 0, .008),
        (TYPO, 'typo', .65, .5, 1.2, .5, .0065), (TYPO + .72, 'typo2', .1, 0, 0, 0, .0065), (at(72.75), 'swap', .36, 0, 0, 0, .0065), (at(73.11), 'fixed', .28, 0, 0, 0, .0065),
-       *[(a - 1e-3, b, 1e-4, 0, 0, 0, z) for a, b, z in zip(RECAP, ('city1', 'puzzle', 'desk'), (.011, .0055, .008))], (NAME, 'name', .95, .6, 3.2, 1.4, .0062)]
+       *[(a - 1e-3, b, 1e-4, 0, 0, 0, z) for a, b, z in zip(RECAP, ('city1', 'puzzle', 'desk'), (.0085, .0055, .008))], (NAME, 'name', .95, .6, 3.2, 1.4, .0062)]
 for a, b in zip(SEG, SEG[1:]): assert a[0] + a[2] <= b[0] + 1e-6, (a, b)
 GAL = np.fromfile(f'{D}/galaxy.pts', np.float32, 3).astype(float); BAD = np.load(f'{D}/bad.npy').astype(float); REACH = np.load(f'{D}/reach.npy')
 reach = lambda t: (0 if t < -.65 else 14 * (.004 / 14) ** clamp((t + .65) / .6)) if t < 0 else .004 * (9.5 / .004) ** (sm((t - .9) / 5.8) ** .8) if t < 6.8 else 0
@@ -96,7 +96,7 @@ def text(t0, t1, s, y, px, col, font=SANS % 'SemiBold', cut=False, mid=960):
     m = Image.new('L', (w, h)); ImageDraw.Draw(m).text((pad - x0, pad), s, 255, font=f); sh = np.asarray(m.filter(ImageFilter.GaussianBlur(9 * SC)), float) / 255 * 2.6; a = np.asarray(m, float) / 255; sh = np.minimum(sh, .8)
     al = a + sh * (1 - a); im = np.zeros((h, w, 4), np.uint8); im[..., :3] = np.uint8(np.array(col) * (a / np.maximum(al, 1e-6))[..., None]); im[..., 3] = np.uint8(al * 255)
     assert w <= W, s; blob.append(im.tobytes()); index.append(f'{t0:.4f} {t1:.4f} {int(mid * SC - w / 2)} {int(y * SC) - pad} {-w if cut else w} {h} {size}'); size += im.nbytes
-CREAM, ORANGE, GREY = (255, 246, 238), (255, 160, 92), (215, 210, 225)
+CREAM, ORANGE = (255, 246, 238), (255, 160, 92)
 def say(t0, t1, a, b=None):
     """Words pop in one after another; *starred* words are orange."""
     f = ImageFont.truetype(SANS % 'Bold', 200); ws = a.split(); gap = f.getlength(' ') * .36; wide = [f.getlength(w.strip('*')) * .36 for w in ws]; x = 960 - (sum(wide) + gap * (len(ws) - 1)) / 2
@@ -141,7 +141,7 @@ def track(t0, t1, items, half, link=True, col=(1, .75, .55)):
             index.append(f'{t - .004:.4f} {t + .008:.4f} {int(X + q - 14 * SC)} {int(Y - q - 24 * SC)} ' + ' '.join(tags[s]))
 RED, GREEN = (1, .22, .04), (.15, .9, .5)
 track(.3, 6.2, [('token 1', GAL, None)], .0002)
-tw = np.load(f'{D}/towers.npy'); tw = tw[np.argsort(-tw[:, 1])][:9]; track(DROP + .9, WALL, [(f'height {p[1]:.2f}', p, None) for i, p in enumerate(tw)], .17)
+tw = np.load(f'{D}/towers.npy'); tw = tw[np.argsort(-tw[:, 1])][:9]; track(DROP + 1.0, WALL, [(f'height {p[1]:.2f}', p, None) for i, p in enumerate(tw)], .17)
 ch = np.load(f'{D}/charts.npy'); track(WALL + .35, at(58.5), [(f'chart {i + 1} ok', ch[i], None) for i in (48, 71, 53, 98, 57, 80, 105, 62, 107)], .16)
 track(at(58.7), JIG, [('chart 103 wrong', ch[102], RED)] + [(f'chart {i + 1} ok', ch[i], GREEN) for i in (101, 103)], .165, False)
 jz = np.load(f'{D}/jig.npz'); J0, J1 = JIG + .75, at(63.55)
@@ -169,6 +169,5 @@ say(CODE + .2, PC - .05, 'i solve *harder* code, for *less.*', 'frontiercode 2.0
 say(PC + .25, at(68.6), 'i built a *computer.*', 'a linux desktop inside a browser tab'); say(at(68.7), TYPO - .1, 'in *ten* *minutes.*', '3 of 5 tries worked. opus 5.5 needed more time')
 say(TYPO + .3, at(72.7), 'wait.'); say(at(73.38), NAME - .05, 'i *check* my work.', 'more than opus 5.5 did')
 text(NAME + .55, DUR, 'claude opus 5.6', 830, 76, CREAM, SANS % 'Bold'); text(NAME + .9, DUR, 'same price as opus 5.5', 928, 36, ORANGE, MONO % 'Bold')
-text(NAME + 1.2, DUR, 'unofficial edit. results from anthropic\u2019s launch post. sound from @dontfink on tiktok', 1002, 26, GREY, MONO % 'Bold')
 np.float32(lines).tofile(f'{D}/lines.bin'); assert len(index) < 60000
 open(f'{D}/text.bin', 'wb').write(b''.join(blob)); open(f'{D}/text.txt', 'w').write('\n'.join(index)); print(len(rows), 'frames', len(index), 'captions', size >> 20, 'MB')
