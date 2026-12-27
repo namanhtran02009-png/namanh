@@ -83,7 +83,8 @@ g[line, ax[line]] = (np.round(g[i, ax] / np.where(major, .5, .125)) * np.where(m
 gc = np.where(line[:, None], (BLUE * .25 + TEAL * .5) * np.where(major, 1.1, .3)[:, None], np.float32([.006, .02, .075]))
 spots = np.array([s for s in (U(900, 2) - .5) * 4.7 if (np.hypot(*(s - B[:, :2]).T) > B[:, 2] * 1.5 + .07).all()])[:90]; t = i[-T:] % len(spots); o = sphere(T); tr = (.035 + .03 * U(len(spots)))[t][:, None]
 trees = o * tr + np.stack([spots[t, 0], tr[:, 0] * 1.5, spots[t, 1]], 1); treec = np.float32([.16, .4, .2]) * lit(o, (.3, .4, .87), .06) * .9
-np.save(f'{D}/towers.npy', np.stack([B[:, 0], tall * FL, B[:, 1]], 1)[(B[:, 3] > .7) & (B[:, 0] > -.5)])   # the ones not hidden behind others; G0, G1 = gp.copy(), gp; G0[-T:, [0, 2]] = spots[t] + o[:, [0, 2]] / np.linalg.norm(o[:, [0, 2]], axis=1)[:, None] * tr; G0[-T:, 1] = .004; G1[-T:] = trees
+np.save(f'{D}/towers.npy', np.stack([B[:, 0], tall * FL, B[:, 1]], 1)[(B[:, 3] > .7) & (B[:, 0] > -.5)])   # only towers in front get a label
+G0, G1 = gp.copy(), gp; G0[-T:, [0, 2]] = spots[t] + o[:, [0, 2]] / np.linalg.norm(o[:, [0, 2]], axis=1)[:, None] * tr; G0[-T:, 1] = .004; G1[-T:] = trees
 C1 = gc.copy(); C1[-T:] = treec; gc[-T:] = TEAL * .6; so = np.concatenate([np.full(n, .55), np.ones(m)])
 save('city0', np.concatenate([q, G0]), np.concatenate([c0, gc]), so)
 save('city1', np.concatenate([p, G1]), np.concatenate([c1, C1]), 1, np.concatenate([(y / 2.7).clip(0, 1) * .85 + U(n) * .15, U(m) * .3]))
