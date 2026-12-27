@@ -1,5 +1,5 @@
-"""python3 shapes.py <dir>: every shape as exactly 1,000,000 points (x y z delay r g b solid)."""
-import sys, numpy as np
+"""python3 shapes.py <dir> <sound.wav>: every shape as exactly 1,000,000 points (x y z delay r g b solid)."""
+import sys, wave, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 D = sys.argv[1]; N = 1_000_000
 R = np.random.default_rng(56); U = lambda *s: R.random(s, dtype=np.float32)
@@ -79,8 +79,8 @@ save('city1', P, np.concatenate([np.where(on, glow, base), np.where(car[:, None]
 
 # 176 charts on a curved wall, one is wrong
 CX, CY = 22, 8; k = np.arange(N) % (CX * CY); cx, cy = k % CX, k // CX; bad = k == 4 * CX + 14; kind = U(N); u = U(N)
-wave = lambda u: .5 + .24 * np.sin(u * 9 + cy * .25 + cx * .2) + np.where(bad, .3 * np.exp(-(((u - .62) / .09) ** 2)), 0)
-v = wave(u); line = kind < .5; area = (kind >= .5) & (kind < .8); frame = kind >= .8
+curve = lambda u: .5 + .24 * np.sin(u * 9 + cy * .25 + cx * .2) + np.where(bad, .3 * np.exp(-(((u - .62) / .09) ** 2)), 0)
+v = curve(u); line = kind < .5; area = (kind >= .5) & (kind < .8); frame = kind >= .8
 v = np.where(line, v + R.normal(size=N) * .012, np.where(area, v * U(N), v)); e = R.integers(4, size=N)
 u2 = np.where(frame, np.select([e == 0, e == 1], [-.07, 1.07], u * 1.14 - .07), u); v2 = np.where(frame, np.select([e == 2, e == 3], [.0, 1.], U(N)), v)
 ang = (cx + .5 + (u2 - .5) * .8 - CX / 2) * .1; Y = (CY / 2 - cy - .5 + (v2 - .5) * .84) * .42; rad = 4.2 - .05 * line
@@ -135,3 +135,36 @@ n = 640_000; p, c, _ = word(n, '5.6', 3.3, .55, HOT * 1.5, PINK * .55); m = N - 
 ring = np.stack([r * np.cos(a), R.normal(size=m) * .035 - .1 + .2 * np.sin(a) * 0, r * np.sin(a)], 1); tt = .5; ring = ring @ np.float32([[np.cos(tt), np.sin(tt), 0], [-np.sin(tt), np.cos(tt), 0], [0, 0, 1]])
 rc = (WHITE * np.exp(-(r - 2.6) * 3)[:, None] + PINK * .7 + BLUE * np.clip(r - 3, 0, 1)[:, None] * 2) * (.15 + 1.6 * U(m, 1) ** 4)
 save('name', np.concatenate([p, ring]), np.concatenate([c, rc]), np.concatenate([np.ones(n), np.zeros(m)]))
+
+# the opening screen: a terminal, typed one letter at a time (letters fly in from the front)
+MONO = '/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-%s.ttf'; sw, sh = 1800, 900
+def typed(n, s, x, y, px):
+    f = ImageFont.truetype(MONO % 'Bold', px); im = Image.new('L', (sw, sh)); ImageDraw.Draw(im).text((x, y), s, 255, font=f)
+    a = np.argwhere(np.asarray(im) > 127); a = a[R.integers(len(a), size=n)] + U(n, 2); ch = np.floor((a[:, 1] - x) / f.getlength('m'))
+    return np.stack([(a[:, 1] - sw / 2) / 500, (sh / 2 - a[:, 0]) / 500, np.full(n, .03)], 1), (ch / (len(s) - 1)).clip(0, 1)
+q0, _ = typed(130_000, '> make an edit about claude opus 5.6', 110, 170, 60); q1, d1 = typed(260_000, "i can't hear this sound.", 110, 400, 100); q2, d2 = typed(240_000, 'i hear its code.', 110, 610, 100)
+n = N - 630_000; g = U(n, 2) * [sw, sh]; kind = np.arange(n) % 8; e = R.integers(4, size=n); rim = kind == 0
+g[rim] = np.stack([np.select([e == 0, e == 1], [0, sw], g[:, 0]), np.select([e == 2, e == 3], [0, sh], g[:, 1])], 1)[rim]; top = (g[:, 1] < 84) & ~rim
+back = np.stack([(g[:, 0] - sw / 2) / 500, (sh / 2 - g[:, 1]) / 500, np.zeros(n)], 1); bc = np.tile(np.float32([.012, .011, .02]), (n, 1)) * (1 + .8 * (g[:, 1:] % 6 < 2)); bc[top] = [.05, .045, .075]; bc[rim] = [.22, .2, .34]
+for i, c in enumerate((HOT, WHITE * .5, BLUE)): bc[np.hypot(g[:, 0] - 50 - i * 40, g[:, 1] - 42) < 12] = c
+near = lambda q: q + R.normal(size=q.shape) * .05 + [0, 0, .9]
+def screen_with(name, a, b, delay):
+    p = np.concatenate([back, q0, q1 if a else near(q1), q2 if b else near(q2)]); c = np.concatenate([bc, np.tile(WHITE * .42, (len(q0), 1)), np.tile(WHITE * 1.5 * a, (len(q1), 1)), np.tile(HOT * 2.4 * b, (len(q2), 1))])
+    p[first] = [0, 0, -.01]; c[first] = 0; save(name, p, c, np.concatenate([np.ones(n + len(q0)), np.full(len(q1), a), np.full(len(q2), b)]), delay)
+Z0 = np.zeros(n + len(q0)); screen_with('type0', 0, 0, 0); screen_with('type1', 1, 0, np.concatenate([Z0, d1, 0 * d2])); screen_with('type2', 1, 1, np.concatenate([Z0, 0 * d1, d2]))
+
+# the sound as a wall of its own samples (16 bit, in hex). Column = moment, row = pitch, brightness = how loud that pitch is then
+wf = wave.open(sys.argv[2]); sr = wf.getframerate(); snd = np.frombuffer(wf.readframes(wf.getnframes()), '<i2').reshape(-1, 2)[:, 0]
+COLS, ROWS = 28, 26; when = 39.05 - 2.4 + 1.8 * 20 / 21 * np.arange(COLS) / (COLS - 1)   # must match 'num1' in direct.py
+start = (when * sr).astype(int); spec = np.abs(np.fft.rfft(np.stack([snd[i - 2048:i + 2048] for i in start]) * np.hanning(4096), axis=1)); hz = np.geomspace(45, 13000, ROWS + 1) / sr * 4096
+band = np.stack([np.log(spec[:, int(a):max(int(a) + 1, int(b))].mean(1) + 1) for a, b in zip(hz, hz[1:])], 1); lo, hi = np.percentile(band, 15, axis=0), np.percentile(band, 97, axis=0); band = ((band - lo) / (hi - lo)).clip(0, 1)
+f = ImageFont.truetype(MONO % 'Bold', 40); gw = f.getlength('0'); glyph = {}
+for ch in '0123456789abcdef':
+    im = Image.new('L', (26, 52)); ImageDraw.Draw(im).text((1, 0), ch, 255, font=f); glyph[ch] = np.argwhere(np.asarray(im) > 127)
+cell = np.arange(N) % (COLS * ROWS); col, row = cell // ROWS, cell % ROWS; dig = R.integers(4, size=N); hexa = np.char.mod('%04x', snd[start[:, None] + np.arange(ROWS)].astype(np.uint16)); chars = np.array([list(x) for x in hexa.ravel()]).reshape(COLS, ROWS, 4)[col, row, dig]
+yx = np.zeros((N, 2)); 
+for ch, a in glyph.items(): m = chars == ch; yx[m] = a[R.integers(len(a), size=m.sum())]
+yx += U(N, 2); P = np.stack([(col - (COLS - 1) / 2) * .37 + (dig * gw + yx[:, 1] - 2 * gw) * .0032, (row - (ROWS - 1) / 2) * .185 + (26 - yx[:, 0]) * .0032, np.zeros(N)], 1)
+v = (row / (ROWS - 1))[:, None]; tone = HOT * np.clip(1 - v * 2, 0, 1) + PINK * (1 - np.abs(v * 2 - 1)) + (BLUE + TEAL * .5) * np.clip(v * 2 - 1, 0, 1); lvl = band[col, row][:, None]
+dim = tone * .05 + .006; full = tone * (.07 + 3 * lvl ** 2.5) + WHITE * 1.2 * lvl ** 6; so = np.ones(N); P[first] = [0, 0, .02]; dim[first] = full[first] = WHITE * 4; so[first] = 0
+save('num0', P, dim, so); save('num1', P, full, so, col / (COLS - 1))

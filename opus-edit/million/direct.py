@@ -2,7 +2,7 @@
 import sys, wave, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 D, SND = sys.argv[1:3]; SC = float(sys.argv[3]) if len(sys.argv) > 3 else 1
-FPS, DUR, FROM = 60, 40.0, 39.05            # the edit starts 39.05 s into the sound
+FPS, DUR, FROM, INTRO = 60, 40.0, 39.05, 6.55   # t = 0 (the first token) is 39.05 s into the sound; the opening screen runs before it
 W, H = int(1920 * SC), int(1080 * SC); at = lambda src: src - FROM
 SILENCE, DROP, WALL, JIG, CODE, PC, TYPO, NAME = map(at, (50.10, 52.95, 57.02, 59.93, 64.65, 67.17, 71.60, 75.20))
 clamp = lambda x, a=0., b=1.: min(b, max(a, x)); sm = lambda k: (lambda k: k * k * (3 - 2 * k))(clamp(k)); lerp = lambda a, b, k: a + (b - a) * k
@@ -14,9 +14,10 @@ env = np.sqrt(np.convolve(low ** 2, np.ones(1600) / 1600, 'same'))[::hop]; env =
 bass = lambda t: float(env[int(clamp((t + FROM) * FPS, 0, len(env) - 1))])
 beat = lambda t: np.exp(-((t + FROM - .1721) % .36364) * 9)      # 165 bpm
 
-SHAPES = 'galaxy ball dot city0 city1 wall0 wall1 pieces puzzle bars0 bars1 boot desk typo typo2 swap fixed name'.split()
+SHAPES = 'galaxy ball dot city0 city1 wall0 wall1 pieces puzzle bars0 bars1 boot desk typo typo2 swap fixed name type0 type1 type2 num0 num1'.split()
 # start, shape, seconds, stagger, scatter, swirl, point size
-SEG = [(-9, 'galaxy', 1, 0, 0, 0, .0042), (7.1, 'ball', 2.6, .8, .3, 2.6, .0045), (9.75, 'dot', SILENCE - 9.75, .5, .2, 4, .0045),
+SEG = [(-9, 'type0', 1, 0, 0, 0, .0042), (-6.1, 'type1', 1.0, 6, 0, 0, .0042), (-4.35, 'type2', .7, 6, 0, 0, .0042), (-3.1, 'num0', .7, .5, .9, .5, .0042), (-2.4, 'num1', 1.8, 20, 0, 0, .0042),
+       (-1e-5, 'galaxy', 1e-6, 0, 0, 0, .0042), (7.1, 'ball', 2.6, .8, .3, 2.6, .0045), (9.75, 'dot', SILENCE - 9.75, .5, .2, 4, .0045),
        (DROP, 'city0', 1.1, .5, 4.5, 1.2, .011), (DROP + 1.5, 'city1', 1.1, 1.5, 0, 0, .011),
        (WALL, 'wall0', .75, .5, 1.6, .8, .0085), (at(58.6), 'wall1', .12, 0, 0, 0, .0085),
        (JIG, 'pieces', .7, .5, 1.0, .6, .0055), (JIG + .75, 'puzzle', at(63.55) - JIG - .75, 4, 0, 0, .0055),
@@ -26,10 +27,14 @@ SEG = [(-9, 'galaxy', 1, 0, 0, 0, .0042), (7.1, 'ball', 2.6, .8, .3, 2.6, .0045)
        (NAME, 'name', .95, .6, 3.2, 1.4, .0062)]
 for a, b in zip(SEG, SEG[1:]): assert a[0] + a[2] <= b[0] + 1e-6, (a, b)
 GAL = np.fromfile(f'{D}/galaxy.pts', np.float32, 3).astype(float); BAD = np.load(f'{D}/bad.npy').astype(float); REACH = np.load(f'{D}/reach.npy')
-reach = lambda t: .004 * (9.5 / .004) ** (sm((t - .9) / 5.8) ** .8) if t < 6.8 else 0
+reach = lambda t: (0 if t < -.65 else 14 * (.004 / 14) ** clamp((t + .65) / .6)) if t < 0 else .004 * (9.5 / .004) ** (sm((t - .9) / 5.8) ** .8) if t < 6.8 else 0
 
 def shot(t):
     """eye, target, roll, focal length, focus distance, lens size"""
+    if t < 0:   # screen, then along the wall of numbers, then into one point
+        u = (t + INTRO) / 3.45; s = lerp(vec(-1.35, .1, 2.0), vec(.35, -.05, 3.6), sm(u * 1.1)), lerp(vec(-.75, .12, 0), vec(0, -.02, 0), sm(u * 1.1)); x = clamp((t + 3.1) / 2.5)
+        k = sm((t + 3.1) / .7); e, tg = lerp(s[0], vec(-2.6 + 2.0 * x, .5, 8.3 - .9 * x), k), lerp(s[1], vec(0, -.1, 0), k); z = sm((t + .75) / .7); one = vec(0, 0, .02)
+        e, tg = lerp(e, one + orb(.4, .22 * .84, .11), z), lerp(tg, one, z); return e, tg, lerp(-.05 * (1 - sm(u)), .07, k) * (1 - z), .95, max(.2, np.linalg.norm(e - tg)), .009 * (1 - z)
     if t < DROP:
         q = reach(min(t, 6.79)); k = sm(q / 9.5); r = max(.22, q * 1.5) if q < 3 else 4.5 + (q - 3) / 6.5 * 3.7; a = .4 + t * .1; e = lerp(GAL, vec(0, 0, 0), k) + orb(a, r * .84, r * .5)
         z = sm((t - 7) / 3); e = lerp(e, orb(a, 4.2, .7), z); return e, lerp(GAL, vec(0, 0, 0), k), .1 * k * (1 - z), .95, np.linalg.norm(e), .006 * k
@@ -57,17 +62,18 @@ def camera(t):
     return [*e, *r, *up, *fw, f * (1 + .02 * (t >= DROP) * beat(t))], float(foc), float(lens)
 
 rows = []
-for i in range(int(DUR * FPS)):
-    t = i / FPS; t1 = t + .55 / FPS; n = max(j for j, s in enumerate(SEG) if s[0] <= t + 1e-6); s = SEG[n]; p = SEG[max(0, n - 1)]
+for i in range(round((DUR + INTRO) * FPS)):
+    t = (i - round(INTRO * FPS)) / FPS; t1 = t + .55 / FPS; n = max(j for j, s in enumerate(SEG) if s[0] <= t + 1e-6); s = SEG[n]; p = SEG[max(0, n - 1)]
     ease = (lambda k: clamp(k) ** 1.6) if s[1] == 'dot' else (lambda k: clamp(k) ** .7) if s[4] > .9 else clamp
-    c0, foc, lens = camera(t); c1 = camera(t1 if not any(t < c <= t1 for c in CUTS) else t)[0]; k0, k1 = ease((t - s[0]) / s[2]), ease((t1 - s[0]) / s[2])
+    c0, foc, lens = camera(t); c1 = camera(t1 if not any(t < c <= t1 for c in [0] + CUTS) else t)[0]; k0, k1 = ease((t - s[0]) / s[2]), ease((t1 - s[0]) / s[2])
     expo = 1.0 + .22 * bass(t) * (t > DROP) + sum(1.6 * np.exp(-(t - c) * 9) for c in CUTS[1:] + [at(73.38), at(63.55)] if t >= c) * .45
-    if t < 7: expo *= lerp(1.5, .8, sm(t / 6))
+    if t < 0: expo = 1.1 * clamp((t + INTRO) / .35) if t < -.7 else lerp(1.1, 1.5, clamp((t + .7) / .6))
+    elif t < 7: expo *= lerp(1.5, .8, sm(t / 6))
     if SILENCE <= t < DROP: expo = .35 + .25 * np.sin((t - SILENCE) * 6) * .5
     if t >= DROP: expo += 9 * np.exp(-(t - DROP) * 11)
     expo *= 1 - sm((t - DUR + 1.1) / 1.0)
     flare = 3 * clamp((t - 9.5) / 1.5) if t < DROP + .3 else .0
-    rows.append([SHAPES.index(p[1]), SHAPES.index(s[1]), k0, k1, s[3], s[4], s[5], lerp(p[6], s[6], k0), reach(t), expo, foc, lens, flare, t, .012 * bass(t) * (t > DROP) * .35, (.0 if t < 1 else .35 * clamp((t - 6) / 2)) if t < SILENCE else 0 if t < DROP else .55, *c0, *c1])
+    rows.append([SHAPES.index(p[1]), SHAPES.index(s[1]), k0, k1, s[3], s[4], s[5], lerp(p[6], s[6], k0), reach(t), expo, foc, lens, flare, t, .012 * bass(t) * (t > DROP) * .35, (.3 * clamp((-.9 - t) / .4) if t < 0 else .0 if t < 1 else .35 * clamp((t - 6) / 2)) if t < SILENCE else 0 if t < DROP else .55, *c0, *c1])
 np.float32(rows).tofile(f'{D}/frames.bin'); open(f'{D}/shapes.txt', 'w').write('\n'.join(SHAPES))
 
 SANS, MONO = '/usr/share/fonts/opentype/inter/InterDisplay-%s.otf', '/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-%s.ttf'
@@ -82,6 +88,7 @@ CREAM, ORANGE, GREY = (255, 246, 238), (255, 196, 160), (215, 210, 225)
 def say(t0, t1, a, b=None):
     text(t0, t1, a, 868, 60, CREAM)
     if b: text(t0 + .25, t1, b, 950, 40, (255, 196, 160), MONO % 'Bold')
+say(-2.35, -.65, 'every number is from this song.', 'lighting up as it plays')
 say(.35, 1.75, 'this is one token.', 'a small piece of a word')
 for i in range(int(1.8 * 30), int(7.0 * 30)):
     n = 1 if i == 54 else int(np.searchsorted(REACH, reach(i / 30) * .94, 'right')) if i / 30 < 6.55 else 1_000_000
