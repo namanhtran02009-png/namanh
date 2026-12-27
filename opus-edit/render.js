@@ -1,6 +1,6 @@
 // node render.js <frames-dir> [t1 t2 ...]  renders every frame, or only stills at the given seconds
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-const [dir, ...at] = process.argv.slice(2), FPS = 60, DUR = 20, WORKERS = 4;
+const [dir, ...at] = process.argv.slice(2), FPS = 60, DUR = 36, WORKERS = 4;
 (async () => {
   fs.mkdirSync(dir, { recursive: true });
   const list = at.length ? at.map(t => Math.round(t * FPS)) : [...Array(FPS * DUR).keys()];

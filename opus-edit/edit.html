@@ -2,7 +2,7 @@
 <style>body{margin:0;background:#111014}canvas{display:block;width:100vw}</style>
 <canvas id="c" width="1920" height="1080"></canvas>
 <script id="src">
-const W = 1920, H = 1080, FPS = 60, BEAT = 0.5, DUR = 20;
+const W = 1920, H = 1080, FPS = 60, BEAT = 0.5, DUR = 36;
 const INK = '#111014', HOT = '#ff5a1f', PINK = '#ffc9de', BLUE = '#2b3bff', WHITE = '#fff8f2';
 const cv = document.getElementById('c'), g = cv.getContext('2d');
 const SRC = document.getElementById('src').textContent.trim().split('\n');
@@ -15,10 +15,37 @@ const hit = (t, at = 0, r = 9) => t < at ? 0 : Math.exp(-(t - at) * r);
 const rnd = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 const sans = (px, w = 900) => `${w} ${px}px "Inter Display"`;
 const mono = (px, w = 700) => `${w} ${px}px "JetBrains Mono"`;
-const bg = c => { g.fillStyle = c; g.fillRect(0, 0, W, H); };
+const tint = (c, k) => 'rgb(' + [1, 3, 5].map(i => Math.min(255, parseInt(c.slice(i, i + 2), 16) * k | 0)) + ')';
+const made = {};   // sprites drawn once, then reused every frame
+function sprite(key, w, h, paint) {
+  if (!made[key]) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); paint(x); made[key] = c; }
+  return made[key];
+}
+// Flat colour, lit from the top left, with a halftone falling into the far corner.
+const bg = c => g.drawImage(sprite('bg' + c, W, H, x => {
+  x.fillStyle = c; x.fillRect(0, 0, W, H);
+  const dark = c === INK; x.fillStyle = dark ? '#2b2834' : tint(c, .86);
+  for (let j = 0; j < 62; j++) for (let i = 0; i < 108; i++) {
+    const X = i * 18 + (j % 2) * 9, Y = j * 18, q = clamp((X / W + Y / H - 1.05) * 1.1);
+    x.beginPath(); x.arc(X, Y, 8.5 * q, 0, 7); x.fill();
+  }
+  const l = x.createRadialGradient(500, 100, 0, 500, 100, 1500);
+  l.addColorStop(0, `rgba(255,255,255,${dark ? .1 : .26})`); l.addColorStop(.6, 'rgba(255,255,255,0)'); l.addColorStop(1, 'rgba(0,0,20,.22)');
+  x.fillStyle = l; x.fillRect(0, 0, W, H);
+}), 0, 0);
 
-// Stretch a word so its ink exactly fills a box.
-function box(s, x, y, w, h, color) {
+// Stretch a word so its ink exactly fills a box. With depth, the letters become solid blocks with a cast shadow.
+function box(s, x, y, w, h, color, depth = 0) {
+  if (!depth) return ink(g, s, x, y, w, h, color);
+  const P = 60;
+  g.drawImage(sprite([s, w | 0, h | 0, color, depth].join(), w + depth + 2 * P, h + depth + 2 * P, c => {
+    c.shadowColor = 'rgba(5,0,25,.5)'; c.shadowBlur = 34; c.shadowOffsetX = c.shadowOffsetY = 16;
+    ink(c, s, P + depth, P + depth, w, h, tint(color, .5)); c.shadowColor = 'transparent';
+    for (let d = depth; d > 0; d--) ink(c, s, P + d, P + d, w, h, color === INK ? '#3d3947' : tint(color, .5 + .16 * (1 - d / depth)));
+    ink(c, s, P, P, w, h, color);
+  }), x - P, y - P);
+}
+function ink(g, s, x, y, w, h, color) {
   g.save(); g.font = sans(400); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   const m = g.measureText(s), iw = m.actualBoundingBoxRight + m.actualBoundingBoxLeft;
   const ih = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
@@ -38,7 +65,7 @@ function hook(t) {
   const i = Math.min(3, Math.floor(t / BEAT)), k = t - i * BEAT;
   const [word, a, b] = [['THIS', HOT, INK], ['EDIT', PINK, INK], ['MADE', BLUE, WHITE], ['ITSELF', INK, HOT]][i];
   bg(a); camera(1 + .5 * hit(k, 0, 16) + k * .08, 0, 0, (i % 2 ? 1 : -1) * .05 * hit(k, 0, 12));
-  box(word, 100, 110, 1720, 860, b);
+  box(word, 90, 100, 1700, 840, b, 34);
 }
 
 // 2-4s: the real source of this file
@@ -50,30 +77,34 @@ function code(t) {
   const cw = g.measureText('M').width;
   for (let r = -3; r < 28; r++) {
     const n = Math.floor(off) + r, s = SRC[((n % SRC.length) + SRC.length) % SRC.length];
-    let x = -30; const y = (r - (off % 1)) * lh;
+    let x = 40; const y = (r - (off % 1)) * lh;
+    g.fillStyle = '#4a4656'; g.fillText(String((n % SRC.length + SRC.length) % SRC.length + 1).padStart(3), -40, y);
     for (const w of s.slice(0, 120).split(/(\w+|'[^']*')/)) {
       g.fillStyle = KEY.test(w) ? HOT : /^['\d]/.test(w) ? PINK : /^\w/.test(w) ? '#8f97ff' : '#6d6a78';
       g.fillText(w, x, y); x += w.length * cw;
     }
   }
   g.restore();
+  g.fillStyle = 'rgba(17,16,20,.8)'; g.fillRect(W - 210, 0, 210, H);
+  SRC.forEach((s, i) => { const y = i * H / SRC.length, d = s.search(/\S/); g.fillStyle = /function/.test(s) ? HOT : '#5b5fae'; g.fillRect(W - 190 + d * 4, y, Math.min(170 - d * 4, s.length * 1.3), 2); });
+  g.fillStyle = 'rgba(255,248,242,.18)'; g.fillRect(W - 210, (off % SRC.length) * H / SRC.length, 210, 24 * H / SRC.length);
   const a = back(t / .35), b = back((t - 1) / .35);
   const bar = (x, y, w, c, word) => {
     g.save(); g.beginPath(); g.rect(x, y, w, 290); g.clip(); g.fillStyle = c; g.fillRect(x, y, w, 290);
-    box(word, 100, y + 50, 1720, 190, INK); g.restore();
+    g.fillStyle = tint(c, .84); g.fillRect(x, y + 278, w, 12); box(word, 100, y + 46, 1710, 184, INK, 10); g.restore();
   };
   bar(0, 250, W * clamp(a), HOT, 'EVERY FRAME');
   if (t > 1) bar(W * (1 - clamp(b)), 540, W, WHITE, 'IS CODE');
 }
 
-// 4-8s: 1600 x 625 = 1,000,000 squares, one per token
+// 4-8s: 1600 x 625 = 1,000,000 squares, one per token (a token is a piece of a word or picture)
 const GX = 1600, GY = 625, MIL = document.createElement('canvas'), WORDS = SRC.join(' ').match(/\w+|[^\s\w]+/g);
 const DARK = ['#111014', '#1b1922', '#15131b', '#24212e'], WARM = ['#ff5a1f', '#ff7a45', '#ff4a0a', '#ffa07a'];
 let cells;
 function buildMillion() {
   MIL.width = GX; MIL.height = GY; const m = MIL.getContext('2d');
   const keep = g.getTransform(); g.setTransform(1, 0, 0, 1, 0, 0);
-  bg('#000'); box('1M', 220, 50, GX - 440, GY - 100, '#fff');
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H); box('1M', 220, 50, GX - 440, GY - 100, '#fff');
   const mask = g.getImageData(0, 0, GX, GY).data, im = m.createImageData(GX, GY); g.setTransform(keep);
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const D = DARK.map(rgb), O = WARM.map(rgb), P = rgb(PINK), B = rgb(BLUE); cells = new Uint32Array(GX * GY);
@@ -97,6 +128,13 @@ function million(t) {
       g.fillStyle = '#' + c.toString(16).padStart(6, '0');
       g.fillRect(ox + x * s + p, oy + y * s + p, s - 2 * p, s - 2 * p);
       if (s > 34) {
+        const L = ox + x * s + p, U = oy + y * s + p, e = s - 2 * p, pic = c === 0xffc9de;
+        g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(L, U, e, s * .03); g.fillRect(L, U, s * .03, e);
+        g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(L, U + e - s * .04, e, s * .04); g.fillRect(L + e - s * .04, U, s * .04, e);
+        if (pic) {   // an image token
+          g.fillStyle = HOT; g.beginPath(); g.arc(L + e * .68, U + e * .34, e * .13, 0, 7); g.fill();
+          g.fillStyle = BLUE; g.beginPath(); g.moveTo(L + e * .1, U + e * .85); g.lineTo(L + e * .42, U + e * .4); g.lineTo(L + e * .62, U + e * .66); g.lineTo(L + e * .74, U + e * .54); g.lineTo(L + e * .9, U + e * .85); g.fill(); continue;
+        }
         const w = x === 800 && y === 312 ? 'token' : WORDS[(y * 37 + x) % WORDS.length].slice(0, 9);
         g.font = mono(Math.min(s * .3, s * 1.35 / w.length)); g.fillStyle = (c >> 16) > 100 ? INK : '#77728a';
         g.fillText(w, ox + (x + .5) * s, oy + (y + .5) * s);
@@ -106,7 +144,7 @@ function million(t) {
   const z = zoom(Math.floor(t * 20 + .01) / 20);   // 20 Hz so digits stay sharp
   const n = t >= 3 ? 1e6 : Math.max(1, Math.round(Math.min(GX, W / z) * Math.min(GY, (H - h) / z))); g.fillStyle = WHITE; g.fillRect(0, H - h, W, h);
   line(t < .5 ? '1 token' : n.toLocaleString('en-US') + ' tokens', 100, H - 150, 160, INK);
-  line(t < 3 ? 'one square each' : 'in one context window', 104, H - 55, 72, HOT, 'left', 700);
+  line(t < 3 ? 'one square each' : 'read in one go, words and pictures', 104, H - 55, 72, HOT, 'left', 700);
 }
 
 // 8-10s: 176 little charts, one is wrong
@@ -116,117 +154,266 @@ function odd(t) {
   g.save(); g.translate(lerp(fx, W / 2, k), lerp(fy, 400, k)); g.scale(z, z); g.translate(-fx, -fy);
   g.lineCap = 'round'; g.lineJoin = 'round';
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    if (k > .9 && Math.abs(c - ox) + Math.abs(r - oy) > 4) continue;
     const bad = r === oy && c === ox, p = out((t - (r + c) * .012) / .35); if (p <= 0) continue;
-    g.strokeStyle = bad && t > .75 ? HOT : INK; g.lineWidth = 5; g.beginPath();
+    const X = ax + c * cw, Y = ay + r * ch, alarm = bad && t > .75;
+    g.fillStyle = 'rgba(70,0,40,.16)'; g.fillRect(X + 6, Y + 8, cw - 7, ch - 7);
+    g.fillStyle = WHITE; g.fillRect(X + 3, Y + 4, cw - 7, ch - 7);
+    g.fillStyle = '#eadfe2'; for (let i = 0; i < 4; i++) g.fillRect(X + 12, Y + 24 + i * 16, cw - 25, .7);
+    g.fillStyle = '#857b88'; g.font = mono(6.5); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillText('chart ' + (r * C + c + 1), X + 10, Y + 15); 
+    for (let i = 0; i < 5; i++) g.fillRect(X + 13 + i * 14, Y + 80, 5, 1.2);
+    g.beginPath();
     for (let i = 0; i <= 30 * p; i++) {
-      const u = i / 30, v = Math.sin(u * 9 + r * .25 + c * .2) * .28 - (bad ? .36 * Math.exp(-(((u - .62) / .09) ** 2)) : 0);
-      g.lineTo(ax + c * cw + 12 + u * (cw - 24), ay + (r + .5) * ch + v * ch * .9);
+      const u = i / 30, v = Math.sin(u * 9 + r * .25 + c * .2) * .24 - (bad ? .3 * Math.exp(-(((u - .62) / .09) ** 2)) : 0);
+      g.lineTo(X + 13 + u * (cw - 27), Y + (.52 + v * .9) * ch);
     }
-    g.stroke();
+    g.strokeStyle = alarm ? HOT : INK; g.lineWidth = 3.2; g.stroke();
+    g.lineTo(X + 13 + p * (cw - 27), Y + 76); g.lineTo(X + 13, Y + 76); g.fillStyle = alarm ? 'rgba(255,90,31,.22)' : 'rgba(43,59,255,.1)'; g.fill();
   }
-  if (t > .7) { const q = back((t - .7) / .2), e = lerp(150, 44, q); g.strokeStyle = BLUE; g.lineWidth = 5; g.strokeRect(fx - e, fy - e, 2 * e, 2 * e); }
+  if (t > .7) { const q = back((t - .7) / .2), e = lerp(150, 45, q); g.strokeStyle = BLUE; g.lineWidth = 4; g.strokeRect(fx - e, fy - e, 2 * e, 2 * e); }
   g.restore();
-  g.fillStyle = INK; g.fillRect(0, 800, W, 280);
-  box('SEES THE', 100, 860, 830, 160, PINK); box(t < .75 ? 'ODD ONE?' : 'ODD ONE.', 990, 860, 830, 160, HOT);
+  if (t > .2 && t < .75) { const x = W * (t - .2) / .5; const l = g.createLinearGradient(x - 260, 0, x, 0); l.addColorStop(0, 'rgba(43,59,255,0)'); l.addColorStop(1, 'rgba(43,59,255,.45)'); g.fillStyle = l; g.fillRect(x - 260, 0, 260, 800); }
+  g.fillStyle = INK; g.fillRect(0, 790, W, 290);
+  box('SEES THE', 100, 836, 820, 130, PINK, 8); box(t < .75 ? 'ODD ONE?' : 'ODD ONE.', 990, 836, 820, 130, HOT, 8);
+  line('Reads dense charts and documents. 176 here, and one is wrong.', 100, 1040, 48, WHITE, 'left', 600);
+  if (t > 1.72) { const q = ((t - 1.72) / .28) ** 2, e = 320 + 1100 * q; g.fillStyle = BLUE; g.globalAlpha = clamp(q * 5); g.fillRect(W / 2 - e, 400 - e, 2 * e, 2 * e); g.globalAlpha = 1; }
 }
 
-// 10-12s and the end card: 1600 cubes that rearrange themselves
-const N = 1600, F = {};
-function pad(a, e) { return { e, p: Array.from({ length: N }, (_, i) => a[i < a.length ? i : Math.floor(rnd(i) * a.length)]) }; }
+// 10-14s and the end card: cubes that rearrange themselves, with light and shadow
+const N = 2600, F = {}, C3 = { hot: [255, 96, 36], pink: [255, 190, 215], white: [255, 244, 236], blue: [70, 84, 255], leaf: [255, 150, 190] };
+function pad(a, e, col = 'hot') {
+  return { e, floor: Math.min(...a.map(p => p[1])) - e / 2, ...Object.fromEntries(['p', 'c'].map(key => [key, Array.from({ length: N }, (_, i) => {
+    const q = a[i < a.length ? i : Math.floor(rnd(i) * a.length)]; return key === 'p' ? q : C3[q[3] || col]; })])) };
+}
 function buildShapes() {
-  let a = []; for (let i = 0; i < 1331; i++) a.push([i % 11 - 5, Math.floor(i / 11) % 11 - 5, Math.floor(i / 121) - 5].map(v => v * .165));
-  F.block = pad(a, .145);
+  let a = []; for (let i = 0; i < 2197; i++) a.push([i % 13 - 6, Math.floor(i / 13) % 13 - 6, Math.floor(i / 169) - 6].map(v => v * .14));
+  F.block = pad(a, .125);
   a = []; for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), q = i * 2.39996; a.push([r * Math.cos(q) * 1.15, y * 1.15, r * Math.sin(q) * 1.15]); }
-  F.ball = pad(a, .085);
+  F.ball = pad(a, .075);
   a = []; for (let i = 0; i < N; i++) {
     const q = i / N * Math.PI * 2, u = i * 2.39996, r = 2 + Math.cos(3 * q), k = .43;
-    a.push([(r * Math.cos(2 * q) + .3 * Math.cos(u)) * k, (r * Math.sin(2 * q) + .3 * Math.sin(u)) * k, (Math.sin(3 * q) * 1.3 + .3 * Math.sin(u + q * 2)) * k]);
+    a.push([(r * Math.cos(2 * q) + .32 * Math.cos(u)) * k, (r * Math.sin(2 * q) + .32 * Math.sin(u)) * k, (Math.sin(3 * q) * 1.3 + .32 * Math.sin(u + q * 2)) * k]);
   }
-  F.knot = pad(a, .085);
-  a = []; const T = [[0, 0, 4, 21], [-5, 1, 3, 14], [5, 0, 3, 17], [-1, 5, 3, 9], [4, 5, 3, 6], [-5, 5, 3, 7], [0, -5, 3, 12]];
-  for (const [x, z, w, h] of T) for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) for (let j = 0; j < w; j++)
-    if (y === h - 1 || !i || !j || i === w - 1 || j === w - 1) a.push([(x + i - 1) * .115, (y - 9) * .115, (1 - z - j) * .115]);
-  F.city = pad(a, .1);
-  const m = document.createElement('canvas'); m.width = 34; m.height = 20; const c = m.getContext('2d', { willReadFrequently: true });
-  c.font = '900 24px "Inter Display"'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('5.6', 17, 18.5);
-  const d = c.getImageData(0, 0, 34, 20).data; a = [];
-  for (let y = 0; y < 20; y++) for (let x = 0; x < 34; x++) if (d[(y * 34 + x) * 4 + 3] > 120) for (let z = 0; z < 4; z++) a.push([(x - 16.5) * .1, (9.5 - y) * .1, (z - 1.5) * .1]);
-  F.name = pad(a, .094);
+  F.knot = pad(a, .075);
+  a = []; const S = .1, T = [[-1, -1, 4, 24], [-7, -2, 3, 16, 'white'], [5, -2, 4, 19], [-2, 5, 3, 10, 'pink'], [4, 5, 3, 7, 'white'], [-8, 4, 3, 8], [-1, -8, 4, 14, 'pink'], [6, -8, 3, 11], [-8, -8, 3, 12]];
+  for (const [x, z, w, h, col] of T) for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) for (let j = 0; j < w; j++)
+    if (y === h - 1 || !i || !j || i === w - 1 || j === w - 1) a.push([(x + i) * S, (y - 10) * S, (z + j) * S, col]);
+  for (let y = 24; y < 28; y++) a.push([.05, (y - 10) * S, .05, 'white']);
+  for (let x = -10; x <= 10; x++) for (let z = -10; z <= 10; z++) {
+    a.push([x * S, -11 * S, z * S, 'blue']);
+    if ((x === -10 || x === 10 || z === 10 || z === -10) && (x + z) % 2 === 0) a.push([x * S, -10 * S, z * S, 'leaf']);
+  }
+  console.assert(a.length <= N, 'city needs ' + a.length + ' cubes'); F.city = pad(a, .092);
+  const m = document.createElement('canvas'); m.width = 40; m.height = 24; const c = m.getContext('2d', { willReadFrequently: true });
+  c.font = '900 28px "Inter Display"'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('5.6', 20, 22);
+  const d = c.getImageData(0, 0, 40, 24).data; a = [];
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 40; x++) if (d[(y * 40 + x) * 4 + 3] > 120) for (let z = 0; z < 5; z++) a.push([(x - 19.5) * .085, (11.5 - y) * .085, (z - 2) * .085]);
+  F.name = pad(a.slice(0, N), .08, 'white');
   a = []; for (let i = 0; i < N; i++) { const q = rnd(i) * 6.283, y = rnd(i + 5000) * 2 - 1, r = 4 + rnd(i + 9000) * 3, s = Math.sqrt(1 - y * y); a.push([Math.cos(q) * s * r, y * r, Math.sin(q) * s * r]); }
   F.dust = pad(a, .06);
 }
-const FACES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
-function cubes(A, B, k, ry, rx, cx, cy, size, pal) {
-  const cyR = Math.cos(ry), sy = Math.sin(ry), cxR = Math.cos(rx), sx = Math.sin(rx);
-  const rot = ([x, y, z]) => { const X = x * cyR + z * sy, Z = z * cyR - x * sy; return [X, y * cxR - Z * sx, y * sx + Z * cxR]; };
-  const vis = FACES.map((n, i) => ({ i, n: rot(n) })).filter(f => f.n[2] > .02).map(f => {
-    const ax = Math.floor(f.i / 2), u = rot(FACES[((ax + 1) % 3) * 2]), v = rot(FACES[((ax + 2) % 3) * 2]);
-    return { col: pal[ax], c: [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [f.n[0] + a * u[0] + b * v[0], f.n[1] + a * u[1] + b * v[1]]) };
+const FACES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], SUN = [-.45, .78, .43];
+const MAP = new Float32Array(160 * 160), low = document.createElement('canvas'), lg = low.getContext('2d'); low.width = W / 4; low.height = H / 4;
+function cubes(A, B, k, ry, rx, cx, cy, size, windows = 0) {
+  const c1 = Math.cos(ry), s1 = Math.sin(ry), c2 = Math.cos(rx), s2 = Math.sin(rx);
+  const turn = ([x, y, z]) => [x * c1 + z * s1, y, z * c1 - x * s1], tilt = ([x, y, z]) => [x, y * c2 - z * s2, y * s2 + z * c2];
+  const vis = FACES.map((n, i) => ({ i, w: turn(n) })).map(f => ({ ...f, n: tilt(f.w) })).filter(f => f.n[2] > .02).map(f => {
+    const ax = Math.floor(f.i / 2), u = tilt(turn(FACES[((ax + 1) % 3) * 2])), v = tilt(turn(FACES[((ax + 2) % 3) * 2]));
+    const sun = Math.max(0, f.w[0] * SUN[0] + f.w[1] * SUN[1] + f.w[2] * SUN[2]);
+    return { ax, sun, c: [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [[f.n[0] + a * u[0] + b * v[0], f.n[1] + a * u[1] + b * v[1]], [f.n[0] + .5 * (a * u[0] + b * v[0]), f.n[1] + .5 * (a * u[1] + b * v[1])]]) };
   });
-  const L = [];
+  // shadow map: how close to the sun is the first cube in each cell?
+  const len = Math.hypot(SUN[0], SUN[2]), U = [SUN[2] / len, 0, -SUN[0] / len], V = [-SUN[1] * SUN[0] / len, len, -SUN[1] * SUN[2] / len];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cell = v => clamp(Math.round(v / .07) + 80, 1, 158);
+  MAP.fill(-99); const L = [], floor = lerp(A.floor, B.floor, clamp(k)), land = clamp(k * 1.5 - .5);
   for (let i = 0; i < N; i++) {
-    const q = io(clamp(k * 1.5 - rnd(i + 77) * .5)), a = A.p[i], b = B.p[i];
-    const p = rot([0, 1, 2].map(j => lerp(a[j], b[j], q))); L.push([p[0], p[1], p[2], lerp(A.e, B.e, q)]);
+    const q = io(clamp(k * 1.5 - rnd(i + 77) * .5)), a = A.p[i], b = B.p[i], p = turn([0, 1, 2].map(j => lerp(a[j], b[j], q)));
+    const m = cell(dot(p, V)) * 160 + cell(dot(p, U)), d = dot(p, SUN); if (d > MAP[m]) MAP[m] = d;
+    L.push({ i, p, v: tilt(p), e: lerp(A.e, B.e, q), m, d, col: q > .5 ? B.c[i] : A.c[i] });
   }
-  L.sort((a, b) => a[2] - b[2]);
-  for (const [x, y, z, e] of L) {
-    if (z > 4.2) continue; const s = size * 5 / (5 - z), h = e / 2;
-    for (const f of vis) { g.fillStyle = f.col; g.beginPath(); for (const [u, v] of f.c) g.lineTo(cx + (x + u * h) * s, cy - (y + v * h) * s); g.fill(); }
+  lg.clearRect(0, 0, W, H); lg.fillStyle = '#050018';
+  for (const { p, e } of L) {
+    const h = (p[1] - floor) / SUN[1]; if (h > 5 || h < 0) continue;
+    const f = tilt([p[0] - SUN[0] * h, floor, p[2] - SUN[2] * h]), s = size * 5 / (5 - Math.min(4, f[2]));
+    lg.beginPath(); lg.ellipse((cx + f[0] * s) / 4, (cy - f[1] * s) / 4, e * s * .2, e * s * .2 * Math.max(.2, s2) + .6, 0, 0, 7); lg.fill();
+  }
+  g.save(); g.globalAlpha *= .42 * land; g.filter = 'blur(9px)'; g.drawImage(low, 0, 0, W, H); g.restore();
+  L.sort((a, b) => a.v[2] - b.v[2]);
+  for (const o of L) {
+    const [x, y, z] = o.v; if (z > 4.2) continue; const s = size * 5 / (5 - z), h = o.e / 2;
+    let lit = 0; for (const j of [0, 1, -1, 160, -160]) if (MAP[o.m + j] < o.d + o.e * 1.7) lit += .2;
+    for (const f of vis) {
+      const b = .6 + .16 * (f.ax === 1) + .1 * (z * .4) + f.sun * .72 * lit, K = o.col;
+      g.fillStyle = `rgb(${Math.min(255, K[0] * b) | 0},${Math.min(255, K[1] * b + 4) | 0},${Math.min(255, K[2] * b + 14) | 0})`;
+      g.beginPath(); for (const [[u, v]] of f.c) g.lineTo(cx + (x + u * h) * s, cy - (y + v * h) * s); g.fill();
+      if (windows && f.ax !== 1 && o.p[1] > floor + .15 && rnd(o.i * 3 + f.ax) < windows * .6) {
+        g.fillStyle = '#ffe9a8'; g.beginPath(); for (const [, [u, v]] of f.c) g.lineTo(cx + (x + u * h) * s, cy - (y + v * h) * s); g.fill();
+      }
+    }
   }
 }
 function build3d(t) {
   bg(BLUE); const S = [F.block, F.ball, F.knot, F.city], i = Math.min(3, Math.floor(t / BEAT)), k = t - i * BEAT;
-  const from = i ? S[i - 1] : F.dust;
-  box('BUILDS', 100, 150, 860, 370, WHITE);
-  cubes(from, S[i], k / .34, .6 + t * 1.5, .5, 1450, 540, 285 * (1 + .12 * hit(k, .25, 8)), [HOT, '#ffd9c8', '#b8330a']);
-  box('IN 3D', 100, 560, 860, 370, PINK);
+  box('BUILDS', 100, 130, 800, 320, WHITE, 18);
+  const a = out((t - 1.9) / .4); g.save(); g.globalAlpha = a;
+  line('Sharper spatial awareness', 100, 920 + 40 * (1 - a), 62, WHITE, 'left', 700); line('than Opus 5.5', 100, 994 + 40 * (1 - a), 62, WHITE, 'left', 700); g.restore();
+  box('IN 3D', 100, 490, 800, 320, PINK, 18);
+  const z = 1 + .14 * io((t - 1.6) / 2.2);
+  cubes(i ? S[i - 1] : F.dust, S[i], k / (i === 3 ? .5 : .34), .6 + t * (i < 3 ? 1.5 : .62) + (i < 3 ? 0 : 1.32), .5, 1430, i === 3 ? 575 : 545, (i === 3 ? 232 : 285) * z * (1 + .1 * hit(k, .25, 8)), clamp((t - 2.3) / .9));
 }
 
-// 12-14s: a typo, caught
+// 14-19s: a jigsaw, finished with mouse and keyboard only
+const JX = 12, JY = 8, JS = 88, JT = 24; let pieces;
+function buildJigsaw() {
+  const w = JX * JS, h = JY * JS, pic = sprite('pic', w, h, x => {
+    const sky = x.createLinearGradient(0, 0, 0, h * .62); [BLUE, '#8a5bff', '#ff8fb4', '#ffb36b'].forEach((c, i) => sky.addColorStop(i / 3, c)); x.fillStyle = sky; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(255,255,255,${rnd(i) * .8})`; x.fillRect(rnd(i + 200) * w, rnd(i + 400) * h * .28, 3, 3); }
+    for (const [r, c] of [[150, 'rgba(255,240,200,.25)'], [118, 'rgba(255,240,200,.4)'], [88, '#fff3d0']]) { x.fillStyle = c; x.beginPath(); x.arc(w * .64, h * .4, r, 0, 7); x.fill(); }
+    x.fillStyle = 'rgba(255,248,242,.75)'; for (const [a, b, q] of [[.16, .2, 1], [.4, .13, .7], [.86, .22, .9]]) for (const [dx, dy, r] of [[0, 0, 34], [38, -14, 40], [80, 0, 32], [40, 10, 40]]) { x.beginPath(); x.ellipse(a * w + dx * q, b * h + dy * q, r * q * 1.3, r * q * .6, 0, 0, 7); x.fill(); }
+    [['#a653c9', .5, 60, 3], ['#6d3bb5', .56, 46, 5], ['#3f2a94', .61, 24, 9]].forEach(([c, b, amp, f], j) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= w; i += 6) x.lineTo(i, h * b - amp * Math.abs(Math.sin(i / w * f + j)) - amp * .3 * Math.sin(i / 37 + j)); x.lineTo(w, h); x.fill(); });
+    const sea = x.createLinearGradient(0, h * .62, 0, h); sea.addColorStop(0, '#ff9d7a'); sea.addColorStop(.35, '#7b46d8'); sea.addColorStop(1, '#1a1e8c'); x.fillStyle = sea; x.fillRect(0, h * .62, w, h);
+    for (let i = 0; i < 260; i++) { const y = h * (.63 + .37 * rnd(i) ** 1.3), q = (y / h - .6) * 2.5, near = rnd(i + 50) < .5; x.fillStyle = near ? 'rgba(255,240,200,.7)' : 'rgba(255,190,220,.35)'; x.fillRect(near ? w * .64 + (rnd(i + 90) - .5) * 260 * (q + .3) : rnd(i + 90) * w, y, 20 + 70 * q * rnd(i + 7), 2 + 3 * q); }
+    for (let i = 0; i < 17; i++) { const X = 20 + i * 24, H2 = 50 + rnd(i + 31) * 150; x.fillStyle = i % 2 ? '#1c1650' : '#2a2070'; x.fillRect(X, h * .63 - H2, 22, H2 + 12); x.fillStyle = '#ffd98a'; for (let y = 8; y < H2; y += 12) for (let q = 0; q < 3; q++) if (rnd(i * 99 + y + q) < .5) x.fillRect(X + 3 + q * 6, h * .63 - H2 + y, 4, 6); }
+    for (const [a, b, q] of [[.55, .8, 1.5], [.83, .7, .8]]) { x.save(); x.translate(a * w, b * h); x.scale(q, q); x.fillStyle = '#17123f'; x.beginPath(); x.moveTo(-50, 0); x.lineTo(56, 0); x.lineTo(36, 20); x.lineTo(-34, 20); x.fill(); x.fillStyle = WHITE; x.beginPath(); x.moveTo(0, -6); x.lineTo(0, -110); x.lineTo(50, -6); x.fill(); x.fillStyle = HOT; x.beginPath(); x.moveTo(-6, -6); x.lineTo(-6, -92); x.lineTo(-42, -6); x.fill(); x.restore(); }
+  });
+  const side = (p, x0, y0, x1, y1, s) => {   // one edge with a knob, s = -1, 0 (flat) or 1
+    const dx = x1 - x0, dy = y1 - y0, at = (u, v) => [x0 + dx * u + dy * v * s, y0 + dy * u - dx * v * s];
+    if (s) { p.lineTo(...at(.4, 0)); p.bezierCurveTo(...at(.46, .06), ...at(.28, .25), ...at(.5, .25)); p.bezierCurveTo(...at(.72, .25), ...at(.54, .06), ...at(.6, 0)); }
+    p.lineTo(x1, y1);
+  };
+  const V = (x, y) => x <= 0 || x >= JX ? 0 : rnd(x * 13 + y * 7) < .5 ? 1 : -1, Q = (x, y) => y <= 0 || y >= JY ? 0 : rnd(x * 17 + y * 5 + 99) < .5 ? 1 : -1;
+  pieces = []; for (let y = 0; y < JY; y++) for (let x = 0; x < JX; x++) {
+    const p = new Path2D(); p.moveTo(JT, JT);
+    side(p, JT, JT, JT + JS, JT, Q(x, y)); side(p, JT + JS, JT, JT + JS, JT + JS, V(x + 1, y)); side(p, JT + JS, JT + JS, JT, JT + JS, -Q(x, y + 1)); side(p, JT, JT + JS, JT, JT, -V(x, y)); p.closePath();
+    const img = sprite('p' + x + '_' + y, JS + 2 * JT, JS + 2 * JT, c => {
+      c.save(); c.clip(p); c.drawImage(pic, JT - x * JS, JT - y * JS); c.lineWidth = 5; c.translate(1.5, 1.5); c.strokeStyle = 'rgba(255,255,255,.4)'; c.stroke(p); c.translate(-3, -3); c.strokeStyle = 'rgba(0,0,30,.35)'; c.stroke(p); c.restore();
+      c.lineWidth = 1; c.strokeStyle = 'rgba(10,0,40,.7)'; c.stroke(p);
+    });
+    const lift = sprite('s' + x + '_' + y, JS + 2 * JT, JS + 2 * JT, c => { c.filter = 'blur(5px)'; c.fillStyle = '#000'; c.fill(p); });
+    pieces.push({ x, y, img, lift, o: x + y * 1.6 + rnd(x * 31 + y) * 5 });
+  }
+  pieces.sort((a, b) => a.o - b.o);
+}
+function score(x, y, name, n, label, color, k, off) {   // five runs as five tiles
+  line(name, x, y, 54, off, 'left', 700);
+  for (let i = 0; i < 5; i++) { const q = back((k - i * .07) / .2); g.save(); g.translate(x + 300 + i * 62 + 24, y - 19); g.scale(q, q); g.fillStyle = i < n ? color : 'rgba(150,145,170,.3)'; g.fillRect(-24, -24, 48, 48); if (i < n) { g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.moveTo(-12, 0); g.lineTo(-3, 10); g.lineTo(13, -10); g.stroke(); } g.restore(); }
+  line(label, x, y + 58, 40, off, 'left', 600);
+}
+function jigsaw(t) {
+  bg(INK); const X = 70, Y = 188, last = 2.62; let hand;
+  g.fillStyle = 'rgba(255,248,242,.07)'; g.fillRect(X, Y, JX * JS, JY * JS); g.strokeStyle = 'rgba(255,248,242,.3)'; g.lineWidth = 3; g.strokeRect(X - 8, Y - 8, JX * JS + 16, JY * JS + 16);
+  const at = i => last * (1 - (1 - i / 95) ** 1.0) , fly = [];
+  pieces.forEach((p, i) => {
+    const k = io((t - at(i)) / .38), sx = 40 + rnd(i + 3) * 1040, sy = 60 + rnd(i + 60) * 880, q = { p, k, x: lerp(sx, X + p.x * JS, k), y: lerp(sy, Y + p.y * JS, k) - 90 * Math.sin(Math.PI * k), a: (rnd(i + 8) - .5) * 2.4 * (1 - k) };
+    if (k >= 1) g.drawImage(p.img, q.x - JT, q.y - JT); else fly.push(q); if (i === 95 || (k > 0 && k < 1 && !hand)) hand = hand || q;
+  });
+  for (const q of fly.reverse()) { g.save(); g.translate(q.x + JS / 2, q.y + JS / 2); g.rotate(q.a); const r = -JS / 2 - JT, l = 6 + 16 * Math.sin(Math.PI * q.k); g.globalAlpha = .5; g.drawImage(q.p.lift, r + l, r + l); g.globalAlpha = 1; g.drawImage(q.p.img, r, r); g.restore(); }
+  if (t > 3) { g.fillStyle = `rgba(255,255,255,${.6 * hit(t, 3, 6)})`; g.fillRect(X, Y, JX * JS, JY * JS); }
+  if (hand && t < 3.4) { g.save(); g.translate(hand.x + 50, hand.y + 50); g.scale(2.6, 2.6); g.beginPath(); for (const [a, b] of [[0, 0], [0, 17], [4, 13], [7, 20], [10, 19], [7, 12], [13, 12]]) g.lineTo(a, b); g.closePath(); g.fillStyle = WHITE; g.fill(); g.strokeStyle = INK; g.lineWidth = 1.4; g.stroke(); g.restore(); }
+  box('SOLVES', 1200, 170, 610, 190, WHITE, 12); box('JIGSAWS', 1200, 400, 610, 190, HOT, 12);
+  line('Seeing the screen, using', 1200, 680, 50, WHITE, 'left', 600); line('only mouse and keyboard', 1200, 740, 50, WHITE, 'left', 600);
+  if (t > 2.9) { score(1200, 835, 'Opus 5.6', 5, '5 of 5 finished, 13 to 17 minutes', HOT, t - 2.95, WHITE); score(1200, 975, 'Opus 5.5', 0, 'none finished', HOT, t - 3.3, '#aaa4b8'); }
+}
+
+// 19-22s: coding benchmark, as 100 blocks per model
+function bench(t) {
+  bg(PINK); box('CODES BETTER,', 100, 90, 960, 170, INK, 12); box('COSTS LESS', 1110, 90, 700, 170, BLUE, 12);
+  [['Opus 5.5', 31, '#8d6f86', 330], ['Opus 5.6', 56, HOT, 640]].forEach(([name, v, col, y], r) => {
+    const p = out((t - .25 - r * .35) / .9), n = v * p;
+    line(name, 100, y + 60, 72, INK, 'left', 800);
+    for (let i = 0; i < 100; i++) {
+      const x = 100 + (i % 50) * 27.6, Y = y + 95 + Math.floor(i / 50) * 78, on = i % 50 * 2 + Math.floor(i / 50) < n, up = on ? 10 : 0;
+      g.fillStyle = 'rgba(70,0,40,.18)'; g.fillRect(x + 5, Y + 6, 22, 66);
+      g.fillStyle = on ? tint(col, .55) : '#e2a9bf'; g.fillRect(x, Y, 22, 66);
+      g.fillStyle = on ? col : '#f0b9cd'; g.fillRect(x, Y - up, 22, 62);
+      g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x, Y - up, 22, 5);
+    }
+    box(Math.round(n) + '%', 1530, y + 70, Math.round(n) < 10 ? 170 : 290, 170, r ? HOT : INK, r ? 14 : 8);
+  });
+  line('Tasks solved in FrontierCode 2.0 at medium effort, at a lower cost per run. Source: Anthropic', 100, 1010, 42, INK, 'left', 600);
+}
+
+// 22-26s: a computer inside a browser tab
+const BOOT = ['loading kernel', 'cpu: emulated in the browser', 'memory check: ok', 'mounting disk', 'starting display', 'starting mouse and keyboard', 'starting desktop', 'login: opus'];
+function win(x, y, w, h, title, k, paint) {
+  if (k <= 0) return; const q = back(k / .22); g.save(); g.translate(x + w / 2, y + h / 2); g.scale(q, q); g.translate(-w / 2, -h / 2);
+  g.fillStyle = 'rgba(5,0,40,.35)'; g.fillRect(12, 14, w, h); g.fillStyle = WHITE; g.fillRect(0, 0, w, h); g.fillStyle = INK; g.fillRect(0, 0, w, 38);
+  g.font = mono(20); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = WHITE; g.fillText(title, 14, 20); g.fillStyle = HOT; g.fillRect(w - 28, 12, 14, 14);
+  g.beginPath(); g.rect(0, 38, w, h - 38); g.clip(); g.translate(0, 38); paint(w, h - 38); g.restore();
+}
+function computer(t) {
+  bg(BLUE); const X = 70, Y = 110, w = 1100, h = 860;
+  g.fillStyle = 'rgba(5,0,40,.35)'; g.fillRect(X + 22, Y + 26, w, h); g.fillStyle = '#d9d3e6'; g.fillRect(X, Y, w, 96); g.fillStyle = WHITE; g.fillRect(X + 24, Y + 12, 330, 40); g.fillRect(X + 24, Y + 52, w - 48, 34);
+  g.font = mono(20); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = INK; g.fillText('my-computer', X + 44, Y + 33); g.fillStyle = '#77728a'; g.fillText('a whole desktop, running in this tab', X + 44, Y + 70);
+  g.save(); g.beginPath(); g.rect(X, Y + 96, w, h - 96); g.clip(); g.translate(X, Y + 96); const H2 = h - 96;
+  g.fillStyle = INK; g.fillRect(0, 0, w, H2);
+  if (t < 1.25) {
+    g.font = mono(32); BOOT.slice(0, Math.floor(t / .13)).forEach((s, i) => { g.fillStyle = '#7dffb0'; g.fillText('[ ok ]', 50, 70 + i * 62); g.fillStyle = WHITE; g.fillText(s, 200, 70 + i * 62); });
+    g.fillStyle = HOT; g.fillRect(50, H2 - 70, (w - 100) * clamp(t / 1.15), 18);
+  } else {
+    const u = t - 1.25; g.drawImage(made.pic, 0, 0, w, H2);
+    ['files', 'paint', 'music', 'notes'].forEach((s, i) => { const y = 40 + i * 130; g.fillStyle = [HOT, PINK, WHITE, '#ffe9a8'][i]; g.fillRect(40, y, 68, 68); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(40, y + 60, 68, 8); g.fillStyle = INK; g.fillRect(58, y + 20, 32, 8); g.fillRect(58, y + 36, 22, 8); g.font = mono(22); g.fillStyle = WHITE; g.fillText(s, 40, y + 88); });
+    win(180, 60, 470, 300, 'terminal', u - .15, () => { g.fillStyle = INK; g.fillRect(0, 0, 500, 300); g.font = mono(22); ['$ whoami', 'opus', '$ ls', 'games  notes  paint', '$ uptime', 'up and running'].slice(0, Math.floor((u - .2) / .16)).forEach((s, i) => { g.fillStyle = s[0] === '$' ? HOT : WHITE; g.fillText(s, 18, 30 + i * 38); }); });
+    win(560, 250, 480, 390, 'paint', u - .5, (a, b) => { const p = clamp((u - .7) / 1.2); g.lineWidth = 12; g.lineCap = 'round'; [HOT, BLUE, '#ff8fb4'].forEach((c, j) => { g.strokeStyle = c; g.beginPath(); for (let i = 0; i <= 200 * p; i++) { const q = i / 200 * 6.283; g.lineTo(a / 2 + (150 - j * 38) * Math.cos(q) * (1 + .25 * Math.cos(5 * q)), b / 2 + (110 - j * 28) * Math.sin(q) * (1 + .25 * Math.cos(5 * q))); } g.stroke(); }); });
+    win(200, 420, 330, 230, 'music', u - .85, (a, b) => { for (let i = 0; i < 14; i++) { const v = 30 + 120 * Math.abs(Math.sin(t * 7 + i * 1.3) * Math.sin(t * 3 + i)); g.fillStyle = i % 2 ? HOT : BLUE; g.fillRect(16 + i * 22, b - 14 - v, 16, v); } });
+    g.fillStyle = 'rgba(17,16,20,.85)'; g.fillRect(0, H2 - 54, w, 54); g.fillStyle = HOT; g.fillRect(16, H2 - 42, 90, 30); g.font = mono(20); g.fillStyle = INK; g.fillText('start', 30, H2 - 26); g.fillStyle = WHITE; g.fillText('online', w - 110, H2 - 26);
+    g.fillStyle = `rgba(255,255,255,${.8 * hit(u, 0, 8)})`; g.fillRect(0, 0, w, H2);
+  }
+  g.restore();
+  box('BUILDS A', 1240, 130, 580, 170, WHITE, 12); box('COMPUTER', 1240, 340, 580, 170, PINK, 12);
+  line('A working Linux desktop', 1240, 610, 50, WHITE, 'left', 600); line('inside a browser tab', 1240, 670, 50, WHITE, 'left', 600);
+  if (t > 1.4) { score(1240, 790, 'Opus 5.6', 3, '3 of 5 tries, in 10 minutes', HOT, t - 1.5, WHITE); score(1240, 935, 'Opus 5.5', 0, 'needed more time', HOT, t - 1.9, '#c3c8ff'); }
+}
+
+// 26-28s: a typo, caught
 function check(t) {
   bg(WHITE); const s = 'CHEKCS', n = Math.floor(clamp(t / .5) * 6), sw = io((t - 1.05) / .4), done = t > 1.5;
-  camera(1 + .07 * hit(t, 1.5, 7)); const cw = 290, x0 = 100, y0 = done ? 120 : 340;
+  camera(1 + .07 * hit(t, 1.5, 7)); const cw = 290, x0 = 100, y0 = done ? 80 : 340, hh = done ? 350 : 400;
   if (done) bg(HOT);
   if (t > .75 && !done) { g.fillStyle = PINK; g.fillRect(x0 + 3 * cw - 14, y0 - 20, 2 * cw, 440 * out((t - .75) / .2)); }
   for (let i = 0; i < n; i++) {
     let x = x0 + i * cw, y = y0;
     if (i === 3) { x += cw * sw; y -= 330 * Math.sin(Math.PI * sw); }
     if (i === 4) { x -= cw * sw; y += 330 * Math.sin(Math.PI * sw); }
-    box(s[i], x, y, cw - 28, 400, (i === 3 || i === 4) && t > .75 && !done ? BLUE : INK);
+    box(s[i], x, y, cw - 28, hh, (i === 3 || i === 4) && t > .75 && !done ? BLUE : INK, 14);
   }
   if (t < .75) { g.fillStyle = HOT; g.fillRect(x0 + n * cw, y0 - 10, 18, 420); }
-  if (done) { const q = out((t - 1.5) / .15); box('ITS', 100, 560 + 200 * (1 - q), 640, 400, WHITE); box('WORK', 800, 560 + 200 * (1 - q), 1020, 400, WHITE); }
+  if (done) { const q = out((t - 1.5) / .15); box('ITS', 100, 480 + 200 * (1 - q), 640, 350, WHITE, 18); box('WORK', 800, 480 + 200 * (1 - q), 1000, 350, WHITE, 18); line('Does more to check itself than Opus 5.5', 100, 970, 72, INK, 'left', 800); }
 }
 
-// 14-16s: two facts
+// 28-31s: the numbers
 function facts(t) {
-  if (t < 1) {
-    bg(INK); const w = WORDS;
-    g.font = mono(34); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#45414f';
-    for (let r = 0; r < 25; r++) g.fillText(w.slice((r + Math.floor(t * 60)) * 9 % 1500).slice(0, 60).join(' '), 0, r * 46);
-    camera(1 + .3 * hit(t, 0, 14) + t * .05); box('128K', 260, 120, 1400, 640, HOT); 
-    g.fillStyle = INK; g.fillRect(0, 810, W, 150); line('tokens out, in one go', W / 2, 915, 100, WHITE, 'center', 800);
-  } else {
-    t -= 1; bg(PINK); camera(1 + .3 * hit(t, 0, 14) + t * .05);
-    box('$4', 260, 130, 560, 520, INK); box('$20', 960, 130, 700, 520, INK);
-    line('in', 540, 760, 84, BLUE, 'center'); line('out', 1310, 760, 84, BLUE, 'center');
-    line('per million tokens. Same price as 5.5.', W / 2, 920, 92, INK, 'center', 800);
-  }
+  bg(INK); [['1M', 'tokens in, at once', HOT, 330], ['128K', 'tokens out, at once', PINK, 560], ['$4', 'per million tokens in', BLUE, 280], ['$20', 'per million tokens out', WHITE, 420]].forEach(([n, s, c, w], i) => {
+    const k = back((t - i * .25) / .3); if (t < i * .25) return;
+    const x = 90 + (i % 2) * 880, y = 70 + Math.floor(i / 2) * 400;
+    g.save(); g.translate(x + 430, y + 185 + 300 * (1 - k)); g.rotate((1 - k) * (i % 2 ? .3 : -.3)); g.translate(-430, -185);
+    g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(16, 18, 860, 370); g.fillStyle = tint(c, .6); g.fillRect(0, 0, 860, 370); g.fillStyle = c; g.fillRect(0, 0, 860, 356);
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, 0, 860, 6);
+    box(n, 44, 44, w, 190, c === BLUE ? WHITE : INK, 12); line(s, 44, 320, 58, c === BLUE ? WHITE : INK, 'left', 700); g.restore();
+  });
+  const a = out((t - 1.1) / .3); g.globalAlpha *= a; line('Same price as Opus 5.5', W / 2, 985 + 40 * (1 - a), 88, WHITE, 'center', 800);
 }
 
-// 16-20s: name card
+// 31-36s: name card
 function end(t) {
   bg(HOT); const k = back((t - .1) / .4);
-  box('CLAUDE', 100, 150 - 700 * (1 - k), 860, 260, INK); box('OPUS', 100, 450 - 900 * (1 - k), 860, 260, INK);
-  cubes(F.dust, F.name, t / .55, -.75 * Math.cos(t * 1.1), .22, 1430, 500, 235 * (1 + .1 * hit(t, .5, 7)), [INK, PINK, WHITE]);
+  box('CLAUDE', 100, 130 - 700 * (1 - k), 800, 250, INK, 16); box('OPUS', 100, 430 - 900 * (1 - k), 800, 250, INK, 16);
+  cubes(F.dust, F.name, t / .55, -.6 * Math.cos(t * .9), .2, 1425, 500, 232 * (1 + .1 * hit(t, .5, 7)));
   const a = out((t - 1) / .4); g.globalAlpha *= a;
-  line('Written, drawn and scored', 100, 850 + 40 * (1 - a), 68, INK, 'left', 800);
-  line('in code by the model itself.', 100, 930 + 40 * (1 - a), 68, INK, 'left', 800);
+  line('Written, drawn and scored', 100, 810 + 40 * (1 - a), 64, INK, 'left', 800); line('in code by the model itself', 100, 884 + 40 * (1 - a), 64, INK, 'left', 800);
+  line('Unofficial edit. Facts and test results from Anthropic\u2019s launch post, December 21, 2026', 100, 1010, 36, INK, 'left', 600);
 }
 
-const CUT = [[0, hook], [2, code], [4, million], [8, odd], [10, build3d], [12, check], [14, facts], [16, end]];
-const HARD = [.5, 1, 1.5, 13.5, 15].concat(CUT.map(c => c[0]));   // motion blur never crosses these
-function draw(t) { const [at, f] = CUT.filter(c => t >= c[0] - 1e-6).pop(); g.save(); f(Math.max(0, t - at)); g.restore(); }
+// [start, scene, direction it pushes the last scene out]
+const CUT = [[0, hook], [2, code], [4, million], [8, odd, 'up'], [10, build3d], [14, jigsaw, 'left'], [19, bench, 'up'], [22, computer, 'left'], [26, check, 'up'], [28, facts, 'left'], [31, end]];
+const HARD = [.5, 1, 1.5, 23.25, 27.5].concat(CUT.map(c => c[0]));   // motion blur never crosses these
+function draw(t) {
+  const n = CUT.findLastIndex(c => t >= c[0] - 1e-6), [at, f, way] = CUT[n], d = Math.max(0, t - at), k = way ? out(d / .3) : 1;
+  const show = (f, t, x, y) => { g.save(); g.translate(x * W, y * H); g.beginPath(); g.rect(0, 0, W, H); g.clip(); f(t); g.restore(); };
+  if (k < 1) show(CUT[n - 1][1], at - CUT[n - 1][0] - 1e-3, way === 'left' ? -k : 0, way === 'up' ? -k : 0);
+  show(f, d, way === 'left' ? 1 - k : 0, way === 'up' ? 1 - k : 0);
+}
 const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');
 function frame(i, sub = 4) {
   const t = i / FPS + 1e-6;
@@ -235,7 +422,10 @@ function frame(i, sub = 4) {
     draw(u); ag.globalAlpha = 1 / (s + 1); ag.drawImage(cv, 0, 0);
   }
   g.drawImage(acc, 0, 0);
+  const n = sprite('grain', 512, 512, c => { const d = c.createImageData(512, 512); for (let j = 0; j < 512 * 512; j++) d.data.set([rnd(j) * 255, rnd(j) * 255, rnd(j) * 255, 255], j * 4); c.putImageData(d, 0, 0); });
+  g.save(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = .09; const X = rnd(i) * 512 | 0, Y = rnd(i + .3) * 512 | 0;
+  for (let y = -Y; y < H; y += 512) for (let x = -X; x < W; x += 512) g.drawImage(n, x, y); g.restore();
 }
-const ready = Promise.all([sans(100), sans(100, 800), sans(100, 700), mono(30)].map(f => document.fonts.load(f))).then(() => { buildMillion(); buildShapes(); });
+const ready = Promise.all([sans(100), sans(100, 800), sans(100, 700), mono(30)].map(f => document.fonts.load(f))).then(() => { buildMillion(); buildShapes(); buildJigsaw(); });
 if (!navigator.webdriver) ready.then(() => { const t0 = performance.now(); (function loop() { frame(Math.floor((performance.now() - t0) / 1000 % DUR * FPS), 1); requestAnimationFrame(loop); })(); });
 </script>

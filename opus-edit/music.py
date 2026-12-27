@@ -1,7 +1,7 @@
 """Synthesises the soundtrack (120 BPM, F minor). Usage: python3 music.py out.wav"""
 import sys, wave
 import numpy as np
-SR, DUR = 48000, 20
+SR, DUR = 48000, 36
 L = np.zeros((SR * DUR, 2)); music = np.zeros_like(L)
 rng = np.random.default_rng(56)
 T = lambda d: np.arange(int(SR * d)) / SR
@@ -50,22 +50,33 @@ for i in range(4):                                     # hook: one hit per word
     for n in CH[0][1:]: put(music, i * .5, saw(hz(n + (0, 0, 3, 7)[i]), .22, 4000), .16)
 for i in range(16): put(L, 2 + i * .125, tick(1 + i * .04), .25 + i * .015, .5 if i % 2 else -.5)   # code wall
 put(L, 2, riser(1.95), 1.0); put(L, 2, kick(), .8); put(L, 3, kick(), .8)
-for b, at in enumerate([4, 6, 8, 10]): bar(at, CH[b])
+for b, at in enumerate(range(4, 26, 2)): bar(at, CH[b % 4], lead=at not in (14, 16))
 put(L, 4, boom(), .5); put(L, 5.2, riser(1.78), .7); put(L, 7, boom(), .8)
-put(L, 7.6, whoosh(), .5); put(L, 8.7, tick(1.6), .9); put(L, 8.85, whoosh(.45), .4); put(L, 9.6, whoosh(), .5)
-for i in range(4): put(L, 10 + i * .5, whoosh(.25), .3)
-for i in range(6): put(L, 12 + i / 12, tick(.8 + .1 * (i % 3)), .8)                                  # typing
-put(L, 12.75, pluck(53), .7); put(L, 12.8, pluck(54), .7)                                            # "wrong" semitone
-put(L, 13.05, whoosh(.44), .7); put(L, 13.5, boom(), .7); put(L, 13.5, kick(), .8)
-for n in (65, 68, 72, 77): put(music, 13.5, saw(hz(n), .45, 5000), .16)
-bar(14, CH[2], 2); bar(15, CH[3], 2); put(L, 14, boom(), .4); put(L, 15, boom(), .4); put(L, 15.0, riser(.98), .7)
-bar(16, CH[0]); put(L, 16.5, boom(), .7)
+put(L, 7.7, whoosh(.3), .5); put(L, 8.7, tick(1.6), .9); put(L, 8.85, whoosh(.45), .4); put(L, 9.6, whoosh(), .6)
+for i in range(4): put(L, 10 + i * .5, whoosh(.25), .3)                                             # cube shapes
+put(L, 11.5, boom(), .4)
+for i in range(12): put(L, 12.4 + i * .1, pluck(77 + i % 5 * 2, .15), .12, .4 if i % 2 else -.4)      # city lights
+for i in range(0, 96, 2): put(L, 14.36 + i / 95 * 2.62, tick(.7 + .3 * rng.random()), .45, rng.random() - .5)   # pieces
+put(L, 15.6, riser(1.38), .5); put(L, 17, boom(), .8)
+def chime(at): [put(L, at + i * .07, pluck(72 + n, .4), .3) for i, n in enumerate((0, 3, 7, 10, 12))]
+chime(16.95); put(L, 18.7, whoosh(.3), .5)
+for i in range(28): put(L, 19.6 + .9 * (1 - (1 - i / 28) ** .25), tick(1 + i * .03), .4)                # bars count up
+put(L, 21.7, whoosh(.3), .5)
+for i in range(8): put(L, 22.13 + i * .13, tick(1.5), .6)                                             # boot log
+put(L, 23.25, boom(), .5); chime(23.25); put(L, 25.7, whoosh(.3), .5)
+for i in range(6): put(L, 26 + i / 12, tick(.8 + .1 * (i % 3)), .8)                                  # typing
+put(L, 26.75, pluck(53), .7); put(L, 26.8, pluck(54), .7)                                            # "wrong" semitone
+put(L, 27.05, whoosh(.44), .7); put(L, 27.5, boom(), .7); put(L, 27.5, kick(), .8)
+for n in (65, 68, 72, 77): put(music, 27.5, saw(hz(n), .45, 5000), .16)
+for b, at in enumerate((28, 30, 32)): bar(at, CH[(b + 2) % 4])
+for i in range(4): put(L, 28 + i * .25, boom(), .3)
+put(L, 29.2, riser(1.78), .7); put(L, 31.5, boom(), .7)
 t = T(2)
-for n in CH[0]: put(music, 18, saw(hz(n), 2, 3000) * np.exp(-t * 1.6), .17)
-put(L, 18, boom(), .8)
+for n in CH[0]: put(music, 34, saw(hz(n), 2, 3000) * np.exp(-t * 1.6), .17)
+put(L, 34, boom(), .8)
 
 duck = np.ones(SR * DUR)                               # sidechain to the kick
-for at in np.r_[np.arange(4, 12, .5), np.arange(14, 18, .5)]:
+for at in np.r_[np.arange(4, 26, .5), np.arange(28, 34, .5)]:
     i = int(at * SR); u = T(.3); duck[i:i + len(u)] = np.minimum(duck[i:i + len(u)], .25 + .75 * (u / .3) ** .8)
 wet = music * duck[:, None]
 for d, a in ((.375, .22), (.75, .1)): k = int(d * SR); wet[k:] += a * music[:-k, ::-1] * duck[k:, None]
