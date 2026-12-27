@@ -1,8 +1,8 @@
 <!doctype html><meta charset="utf-8"><title>Claude Opus 5.6 edit</title>
-<style>body{margin:0;background:#111014}canvas{display:block;height:100vh}</style>
-<canvas id="c" width="1080" height="1920"></canvas>
+<style>body{margin:0;background:#111014}canvas{display:block;width:100vw}</style>
+<canvas id="c" width="1920" height="1080"></canvas>
 <script id="src">
-const W = 1080, H = 1920, FPS = 60, BEAT = 0.5, DUR = 20;
+const W = 1920, H = 1080, FPS = 60, BEAT = 0.5, DUR = 20;
 const INK = '#111014', HOT = '#ff5a1f', PINK = '#ffc9de', BLUE = '#2b3bff', WHITE = '#fff8f2';
 const cv = document.getElementById('c'), g = cv.getContext('2d');
 const SRC = document.getElementById('src').textContent.trim().split('\n');
@@ -38,7 +38,7 @@ function hook(t) {
   const i = Math.min(3, Math.floor(t / BEAT)), k = t - i * BEAT;
   const [word, a, b] = [['THIS', HOT, INK], ['EDIT', PINK, INK], ['MADE', BLUE, WHITE], ['ITSELF', INK, HOT]][i];
   bg(a); camera(1 + .5 * hit(k, 0, 16) + k * .08, 0, 0, (i % 2 ? 1 : -1) * .05 * hit(k, 0, 12));
-  box(word, 70, 190, 940, 1540, b);
+  box(word, 100, 110, 1720, 860, b);
 }
 
 // 2-4s: the real source of this file
@@ -48,29 +48,32 @@ function code(t) {
   const px = 30, lh = 46, off = 6 + 95 * (t / 2) ** 2.2;
   g.font = mono(px); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   const cw = g.measureText('M').width;
-  for (let r = -3; r < 46; r++) {
+  for (let r = -3; r < 28; r++) {
     const n = Math.floor(off) + r, s = SRC[((n % SRC.length) + SRC.length) % SRC.length];
     let x = -30; const y = (r - (off % 1)) * lh;
-    for (const w of s.slice(0, 80).split(/(\w+|'[^']*')/)) {
+    for (const w of s.slice(0, 120).split(/(\w+|'[^']*')/)) {
       g.fillStyle = KEY.test(w) ? HOT : /^['\d]/.test(w) ? PINK : /^\w/.test(w) ? '#8f97ff' : '#6d6a78';
       g.fillText(w, x, y); x += w.length * cw;
     }
   }
   g.restore();
   const a = back(t / .35), b = back((t - 1) / .35);
-  g.fillStyle = HOT; g.fillRect(0, 690, W * clamp(a, 0, 1), 270);
-  if (t > .06) { g.save(); g.beginPath(); g.rect(0, 690, W * clamp(a), 270); g.clip(); box('EVERY FRAME', 60, 740, 960, 170, INK); g.restore(); }
-  if (t > 1) { g.fillStyle = WHITE; g.fillRect(W * (1 - clamp(b)), 960, W, 270); g.save(); g.beginPath(); g.rect(W * (1 - clamp(b)), 960, W, 270); g.clip(); box('IS CODE', 60, 1010, 960, 170, INK); g.restore(); }
+  const bar = (x, y, w, c, word) => {
+    g.save(); g.beginPath(); g.rect(x, y, w, 290); g.clip(); g.fillStyle = c; g.fillRect(x, y, w, 290);
+    box(word, 100, y + 50, 1720, 190, INK); g.restore();
+  };
+  bar(0, 250, W * clamp(a), HOT, 'EVERY FRAME');
+  if (t > 1) bar(W * (1 - clamp(b)), 540, W, WHITE, 'IS CODE');
 }
 
-// 4-8s: 800 x 1250 = 1,000,000 squares, one per token
-const GX = 800, GY = 1250, MIL = document.createElement('canvas'), WORDS = SRC.join(' ').match(/\w+|[^\s\w]+/g);
+// 4-8s: 1600 x 625 = 1,000,000 squares, one per token
+const GX = 1600, GY = 625, MIL = document.createElement('canvas'), WORDS = SRC.join(' ').match(/\w+|[^\s\w]+/g);
 const DARK = ['#111014', '#1b1922', '#15131b', '#24212e'], WARM = ['#ff5a1f', '#ff7a45', '#ff4a0a', '#ffa07a'];
 let cells;
 function buildMillion() {
   MIL.width = GX; MIL.height = GY; const m = MIL.getContext('2d');
   const keep = g.getTransform(); g.setTransform(1, 0, 0, 1, 0, 0);
-  bg('#000'); box('1M', 45, 130, GX - 90, GY - 260, '#fff');
+  bg('#000'); box('1M', 220, 50, GX - 440, GY - 100, '#fff');
   const mask = g.getImageData(0, 0, GX, GY).data, im = m.createImageData(GX, GY); g.setTransform(keep);
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const D = DARK.map(rgb), O = WARM.map(rgb), P = rgb(PINK), B = rgb(BLUE); cells = new Uint32Array(GX * GY);
@@ -83,8 +86,8 @@ function buildMillion() {
 }
 function million(t) {
   bg(INK);
-  const k = io(clamp(t / 3) ** .85), s = 1.35 * Math.pow(620 / 1.35, 1 - k), top = 1;
-  const cx = 400.5, cy = lerp(625.5, 625, k), ox = W / 2 - cx * s, oy = lerp(H / 2, top + GY * 1.35 / 2, k) - cy * s;
+  const zoom = t => 1.2 * Math.pow(560 / 1.2, 1 - io(clamp(t / 3) ** .85));
+  const k = io(clamp(t / 3) ** .85), s = zoom(t), h = 330, ox = W / 2 - lerp(800.5, 800, k) * s, oy = (H - h) / 2 - 312.5 * s;
   const x0 = Math.max(0, Math.floor(-ox / s)), x1 = Math.min(GX, Math.ceil((W - ox) / s));
   const y0 = Math.max(0, Math.floor(-oy / s)), y1 = Math.min(GY, Math.ceil((H - oy) / s));
   if (s > 9) {
@@ -94,37 +97,37 @@ function million(t) {
       g.fillStyle = '#' + c.toString(16).padStart(6, '0');
       g.fillRect(ox + x * s + p, oy + y * s + p, s - 2 * p, s - 2 * p);
       if (s > 34) {
-        const w = x === 400 && y === 625 ? 'token' : WORDS[(y * 37 + x) % WORDS.length].slice(0, 9);
+        const w = x === 800 && y === 312 ? 'token' : WORDS[(y * 37 + x) % WORDS.length].slice(0, 9);
         g.font = mono(Math.min(s * .3, s * 1.35 / w.length)); g.fillStyle = (c >> 16) > 100 ? INK : '#77728a';
         g.fillText(w, ox + (x + .5) * s, oy + (y + .5) * s);
       }
     }
   } else { g.imageSmoothingEnabled = s < 3; g.drawImage(MIL, ox, oy, GX * s, GY * s); g.imageSmoothingEnabled = true; }
-  const h = 230, z = 1.35 * Math.pow(620 / 1.35, 1 - io(clamp(Math.floor(t * 20 + .01) / 60) ** .85));   // 20 Hz so digits stay sharp
+  const z = zoom(Math.floor(t * 20 + .01) / 20);   // 20 Hz so digits stay sharp
   const n = t >= 3 ? 1e6 : Math.max(1, Math.round(Math.min(GX, W / z) * Math.min(GY, (H - h) / z))); g.fillStyle = WHITE; g.fillRect(0, H - h, W, h);
-  line(t < .5 ? '1 token' : n.toLocaleString('en-US') + ' tokens', 50, H - 118, 100, INK);
-  line(t < 3 ? 'one square each' : 'in one context window', 52, H - 48, 50, HOT, 'left', 700);
+  line(t < .5 ? '1 token' : n.toLocaleString('en-US') + ' tokens', 100, H - 150, 160, INK);
+  line(t < 3 ? 'one square each' : 'in one context window', 104, H - 55, 72, HOT, 'left', 700);
 }
 
 // 8-10s: 176 little charts, one is wrong
 function odd(t) {
-  bg(PINK); const C = 11, R = 16, cw = 92, ch = 92, ax = (W - C * cw) / 2, ay = 60, ox = 7, oy = 9;
+  bg(PINK); const C = 22, R = 8, cw = 84, ch = 94, ax = (W - C * cw) / 2, ay = 24, ox = 14, oy = 4;
   const k = io((t - .85) / .5), z = 1 + 6.2 * k, fx = ax + (ox + .5) * cw, fy = ay + (oy + .5) * ch;
-  g.save(); g.translate(lerp(fx, W / 2, k), lerp(fy, 760, k)); g.scale(z, z); g.translate(-fx, -fy);
+  g.save(); g.translate(lerp(fx, W / 2, k), lerp(fy, 400, k)); g.scale(z, z); g.translate(-fx, -fy);
   g.lineCap = 'round'; g.lineJoin = 'round';
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
     const bad = r === oy && c === ox, p = out((t - (r + c) * .012) / .35); if (p <= 0) continue;
     g.strokeStyle = bad && t > .75 ? HOT : INK; g.lineWidth = 5; g.beginPath();
     for (let i = 0; i <= 30 * p; i++) {
-      const u = i / 30, v = Math.sin(u * 9 + r * .25 + c * .2) * .28 - (bad ? .5 * Math.exp(-(((u - .62) / .09) ** 2)) : 0);
+      const u = i / 30, v = Math.sin(u * 9 + r * .25 + c * .2) * .28 - (bad ? .36 * Math.exp(-(((u - .62) / .09) ** 2)) : 0);
       g.lineTo(ax + c * cw + 12 + u * (cw - 24), ay + (r + .5) * ch + v * ch * .9);
     }
     g.stroke();
   }
   if (t > .7) { const q = back((t - .7) / .2), e = lerp(150, 44, q); g.strokeStyle = BLUE; g.lineWidth = 5; g.strokeRect(fx - e, fy - e, 2 * e, 2 * e); }
   g.restore();
-  g.fillStyle = INK; g.fillRect(0, 1540, W, 380);
-  box('SEES THE', 60, 1590, 960, 120, PINK); box(t < .75 ? 'ODD ONE?' : 'ODD ONE.', 60, 1740, 960, 120, HOT);
+  g.fillStyle = INK; g.fillRect(0, 800, W, 280);
+  box('SEES THE', 100, 860, 830, 160, PINK); box(t < .75 ? 'ODD ONE?' : 'ODD ONE.', 990, 860, 830, 160, HOT);
 }
 
 // 10-12s and the end card: 1600 cubes that rearrange themselves
@@ -174,25 +177,25 @@ function cubes(A, B, k, ry, rx, cx, cy, size, pal) {
 function build3d(t) {
   bg(BLUE); const S = [F.block, F.ball, F.knot, F.city], i = Math.min(3, Math.floor(t / BEAT)), k = t - i * BEAT;
   const from = i ? S[i - 1] : F.dust;
-  box('BUILDS', 60, 130, 960, 300, WHITE);
-  cubes(from, S[i], k / .34, .6 + t * 1.5, .5, W / 2, 985, 330 * (1 + .12 * hit(k, .25, 8)), [HOT, '#ffd9c8', '#b8330a']);
-  box('IN 3D', 60, 1500, 960, 300, PINK);
+  box('BUILDS', 100, 150, 860, 370, WHITE);
+  cubes(from, S[i], k / .34, .6 + t * 1.5, .5, 1450, 540, 285 * (1 + .12 * hit(k, .25, 8)), [HOT, '#ffd9c8', '#b8330a']);
+  box('IN 3D', 100, 560, 860, 370, PINK);
 }
 
 // 12-14s: a typo, caught
 function check(t) {
   bg(WHITE); const s = 'CHEKCS', n = Math.floor(clamp(t / .5) * 6), sw = io((t - 1.05) / .4), done = t > 1.5;
-  camera(1 + .07 * hit(t, 1.5, 7)); const cw = 160, x0 = 60;
+  camera(1 + .07 * hit(t, 1.5, 7)); const cw = 290, x0 = 100, y0 = done ? 120 : 340;
   if (done) bg(HOT);
-  if (t > .75 && !done) { g.fillStyle = PINK; g.fillRect(x0 + 3 * cw - 6, 480, 2 * cw + 4, 440 * out((t - .75) / .2)); }
+  if (t > .75 && !done) { g.fillStyle = PINK; g.fillRect(x0 + 3 * cw - 14, y0 - 20, 2 * cw, 440 * out((t - .75) / .2)); }
   for (let i = 0; i < n; i++) {
-    let x = x0 + i * cw, y = 500;
+    let x = x0 + i * cw, y = y0;
     if (i === 3) { x += cw * sw; y -= 330 * Math.sin(Math.PI * sw); }
     if (i === 4) { x -= cw * sw; y += 330 * Math.sin(Math.PI * sw); }
-    box(s[i], x, y, cw - 14, 400, (i === 3 || i === 4) && t > .75 && !done ? BLUE : INK);
+    box(s[i], x, y, cw - 28, 400, (i === 3 || i === 4) && t > .75 && !done ? BLUE : INK);
   }
-  if (t < .75) { g.fillStyle = HOT; g.fillRect(x0 + n * cw, 490, 14, 420); }
-  if (done) { const q = out((t - 1.5) / .15); box('ITS', 60, 960 + 200 * (1 - q), 400, 400, WHITE); box('WORK', 490, 960 + 200 * (1 - q), 530, 400, WHITE); }
+  if (t < .75) { g.fillStyle = HOT; g.fillRect(x0 + n * cw, y0 - 10, 18, 420); }
+  if (done) { const q = out((t - 1.5) / .15); box('ITS', 100, 560 + 200 * (1 - q), 640, 400, WHITE); box('WORK', 800, 560 + 200 * (1 - q), 1020, 400, WHITE); }
 }
 
 // 14-16s: two facts
@@ -200,25 +203,25 @@ function facts(t) {
   if (t < 1) {
     bg(INK); const w = WORDS;
     g.font = mono(34); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#45414f';
-    for (let r = 0; r < 44; r++) g.fillText(w.slice((r + Math.floor(t * 60)) * 9 % 1500).slice(0, 16).join(' '), 0, r * 46);
-    camera(1 + .3 * hit(t, 0, 14) + t * .05); box('128K', 60, 560, 960, 620, HOT); 
-    g.fillStyle = INK; g.fillRect(0, 1215, W, 130); line('tokens out, in one go', W / 2, 1305, 86, WHITE, 'center', 800);
+    for (let r = 0; r < 25; r++) g.fillText(w.slice((r + Math.floor(t * 60)) * 9 % 1500).slice(0, 60).join(' '), 0, r * 46);
+    camera(1 + .3 * hit(t, 0, 14) + t * .05); box('128K', 260, 120, 1400, 640, HOT); 
+    g.fillStyle = INK; g.fillRect(0, 810, W, 150); line('tokens out, in one go', W / 2, 915, 100, WHITE, 'center', 800);
   } else {
     t -= 1; bg(PINK); camera(1 + .3 * hit(t, 0, 14) + t * .05);
-    box('$4', 60, 330, 440, 620, INK); box('$20', 540, 330, 480, 620, INK);
-    line('in', 280, 1050, 84, BLUE, 'center'); line('out', 780, 1050, 84, BLUE, 'center');
-    line('per million tokens', W / 2, 1290, 96, INK, 'center', 800); line('same price as 5.5', W / 2, 1410, 96, INK, 'center', 800);
+    box('$4', 260, 130, 560, 520, INK); box('$20', 960, 130, 700, 520, INK);
+    line('in', 540, 760, 84, BLUE, 'center'); line('out', 1310, 760, 84, BLUE, 'center');
+    line('per million tokens. Same price as 5.5.', W / 2, 920, 92, INK, 'center', 800);
   }
 }
 
 // 16-20s: name card
 function end(t) {
   bg(HOT); const k = back((t - .1) / .4);
-  box('CLAUDE', 60, 170 - 700 * (1 - k), 960, 250, INK); box('OPUS', 60, 450 - 900 * (1 - k), 960, 250, INK);
-  cubes(F.dust, F.name, t / .55, -.75 * Math.cos(t * 1.1), .22, W / 2, 1120, 268 * (1 + .1 * hit(t, .5, 7)), [INK, PINK, WHITE]);
+  box('CLAUDE', 100, 150 - 700 * (1 - k), 860, 260, INK); box('OPUS', 100, 450 - 900 * (1 - k), 860, 260, INK);
+  cubes(F.dust, F.name, t / .55, -.75 * Math.cos(t * 1.1), .22, 1430, 500, 235 * (1 + .1 * hit(t, .5, 7)), [INK, PINK, WHITE]);
   const a = out((t - 1) / .4); g.globalAlpha *= a;
-  line('Written, drawn and scored', W / 2, 1640 + 40 * (1 - a), 72, INK, 'center', 800);
-  line('in code by the model itself.', W / 2, 1726 + 40 * (1 - a), 72, INK, 'center', 800);
+  line('Written, drawn and scored', 100, 850 + 40 * (1 - a), 68, INK, 'left', 800);
+  line('in code by the model itself.', 100, 930 + 40 * (1 - a), 68, INK, 'left', 800);
 }
 
 const CUT = [[0, hook], [2, code], [4, million], [8, odd], [10, build3d], [12, check], [14, facts], [16, end]];
