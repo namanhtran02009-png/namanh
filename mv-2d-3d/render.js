@@ -1,4 +1,5 @@
 // Setup: npm i && python3 -m http.server 8123 ; needs Playwright. Then mux out/f%04d.jpg (24 fps) with audio via ffmpeg.
+// Lyrics: put lyrics.json next to index.html ([{rows:[[word,seconds,emphasis]],t0,t1,fx}]); renders without them if absent.
 // node render.js <width> <outdir> <t1,t2,... | all> [worker/of]
 const {chromium}=require('playwright'),fs=require('fs');const[,,w,out,ts,wk='0/1']=process.argv;const[i0,n]=wk.split('/').map(Number);
 (async()=>{fs.mkdirSync(out,{recursive:true});const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();p.on('console',m=>{const s=m.text();if(!/GPU stall|swiftshader/i.test(s))console.log(s.slice(0,600))});p.on('pageerror',e=>console.log('ERR',e.stack));

@@ -77,7 +77,7 @@ export function build(scene){
    if((side<0)===(poles.indexOf(z)%2===0)){box('#4b466e',x-side*.55,5,z,1.2,.07,.07);const b=new T.Mesh(new T.SphereGeometry(.15,12,8),lamp);b.position.set(x-side*1.1,4.9,z);G.add(b);const c=new T.Mesh(new T.CylinderGeometry(.12,1.7,4.8,24,1,true),cone);c.position.set(x-side*1.1,2.5,z);G.add(c);}}
  for(const side of[-1,1])for(let i=0;i<poles.length-1;i++)for(let k=0;k<7;k++){const a=new T.Vector3(side*3.75-.7+k*.23,k%2?6.45:6.05,poles[i]),b=a.clone();b.z=poles[i+1];const m=a.clone().lerp(b,.5);m.y-=rr(.5,1.5);add(new T.TubeGeometry(new T.QuadraticBezierCurve3(a,m,b),10,.014,4),'#0f0b24',0,0,0);}
  for(let i=0;i<6;i++){const z=-30+i*12+rr(-2,2),a=new T.Vector3(-3.75,6.2,z),b=new T.Vector3(3.75,6.4,z+rr(-4,4)),m=a.clone().lerp(b,.5);m.y-=1;add(new T.TubeGeometry(new T.QuadraticBezierCurve3(a,m,b),14,.014,4),'#0f0b24',0,0,0);
-   const cs=['#ff5b5b','#ffc23d','#ff8f3d'];if(i%2)for(let k=1;k<6;k++){const p=new T.QuadraticBezierCurve3(a,m,b).getPoint(k/6),mt=basic(cs[k%3],1.35);reg(mt,z);const l=new T.Mesh(new T.SphereGeometry(.2,14,10),mt);l.scale.y=1.25;l.position.copy(p).y-=.3;G.add(l);}}
+   const cs=['#ff5b5b','#ffc23d','#ff8f3d'];if(i===0||i===2)for(let k=1;k<6;k++){const p=new T.QuadraticBezierCurve3(a,m,b).getPoint(k/6),mt=basic(cs[k%3],1.35);reg(mt,z);const l=new T.Mesh(new T.SphereGeometry(.2,14,10),mt);l.scale.y=1.25;l.position.copy(p).y-=.3;G.add(l);}}
  // ---------- motorbikes, trees
  const moto=(x,z,ry,col)=>{const g0=solid.length,o=[];const L=(g,c,px,py,pz,rx=0,rz=0,s)=>add(g,c,px,py,pz,rx,0,rz,s);
   for(const d of[-.6,.6]){L(new T.TorusGeometry(.23,.075,8,18),'#17132b',d,.27,0);L(new T.CylinderGeometry(.1,.1,.06,10),'#c9cde4',d,.27,0,Math.PI/2);}
@@ -88,7 +88,7 @@ export function build(scene){
  for(const[x,z]of[[-3.95,12],[3.95,11.5],[-3.95,-1.8],[3.95,-11],[-3.95,-13],[-3.95,25],[3.95,24]]){cyl('#5d4038',x,1.7,z,.13,3.3,0,0,.09);for(let k=0;k<11;k++){const a=R()*6.28,q=rr(0,1);add(new T.IcosahedronGeometry(rr(.5,.85),1),pick(['#2f7a5a','#3f8f5e','#2a6a5c','#4f9a55']),x+Math.cos(a)*q,3.7+rr(-.35,.8),z+Math.sin(a)*q);}}
  const sm=new T.Mesh(mergeGeometries(solid),new T.MeshLambertMaterial({vertexColors:true}));sm.castShadow=sm.receiveShadow=true;G.add(sm);
  // ---------- title neon hanging over the street
- const tm=basic('#fff',1.02,{transparent:true,depthWrite:false,map:cv(1400,900,(c)=>{c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';const w=(s,y,f,col,g)=>{c.font=f;c.shadowColor=g;c.shadowBlur=30;c.fillStyle=col;for(let i=0;i<2;i++)c.fillText(s,700,y);};w('Hết Thương',240,'225px Pacifico','#ffe1ea','#ff3d78');w('Cạn Nhớ',560,'225px Pacifico','#ffe1ea','#ff3d78');w('ĐỨC PHÚC',800,'800 62px BVN','#d6f6ff','#29c8ff');})});
+ const tm=basic('#fff',1.02,{transparent:true,alphaTest:.12,map:cv(1400,900,(c)=>{c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';const w=(s,y,f,col,g)=>{c.font=f;c.shadowColor=g;c.shadowBlur=30;c.fillStyle=col;for(let i=0;i<2;i++)c.fillText(s,700,y);};w('Hết Thương',240,'225px Pacifico','#ffe1ea','#ff3d78');w('Cạn Nhớ',560,'225px Pacifico','#ffe1ea','#ff3d78');w('ĐỨC PHÚC',800,'800 62px BVN','#d6f6ff','#29c8ff');})});
  const title=new T.Mesh(new T.PlaneGeometry(5,3.21),tm);title.position.set(-.15,7.3,17.5);G.add(title);reg(tm,20);
  // ---------- lights
  const L=(l,p,i,z)=>{l.position.set(...p);scene.add(l);power.push({z,set:k=>l.intensity=i*k});return l;};
